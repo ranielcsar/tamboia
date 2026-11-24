@@ -223,26 +223,53 @@ function drawPulseRing(ctx, cx, cy, pixel, t, theme, text = null, alpha = 1) {
   ctx.restore()
 
   if (text) {
+    const lines = Array.isArray(text) ? text : [text]
     ctx.save()
     setFont(ctx, getBaseFontPx(pixel))
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillStyle = theme.text
-    ctx.fillText(text, cx, cy + pixel * LAYOUT.textYOffsetMultiplier)
+    const lineHeight = getBaseFontPx(pixel) * LAYOUT.textYOffsetMultiplier
+    const startY = cy + pixel * LAYOUT.textYOffsetMultiplier
+    lines.forEach((line, i) => {
+      ctx.fillText(line, cx, startY + i * lineHeight)
+    })
     ctx.restore()
   }
 }
 
-function drawTexts(ctx, w, h, pixel, lines, theme) {
+function drawTexts(ctx, w, h, pixel, texts, theme) {
   ctx.save()
   setFont(ctx, getBaseFontPx(pixel))
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillStyle = theme.text
 
-  lines.forEach((line, index) => {
-    const yPos = h - pixel * (2 + (lines.length - 1 - index))
-    ctx.fillText(line, w / 2, yPos)
+  const padding = 8
+  const lineHeight = getBaseFontPx(pixel) * LAYOUT.textYOffsetMultiplier
+
+  const maxWidth = texts.reduce(function (max, line) {
+    return Math.max(max, ctx.measureText(line).width)
+  }, 0)
+
+  const boxWidth = maxWidth + padding * 3
+  const boxHeight = lineHeight * texts.length + padding * 2
+  const boxX = (w - boxWidth) / 2
+  const boxY = h - pixel * 2 - boxHeight + lineHeight / 2 - padding
+
+  ctx.fillStyle = theme.body
+  ctx.strokeStyle = theme.stroke
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.rect(boxX, boxY, boxWidth, boxHeight)
+  ctx.fill()
+  ctx.stroke()
+
+  ctx.fillStyle = theme.text
+  const centerY = boxY + boxHeight / 2
+  const startY = centerY - ((texts.length - 1) * lineHeight) / 2
+  texts.forEach((line, index) => {
+    ctx.fillText(line, w / 2, startY + index * lineHeight)
   })
   ctx.restore()
 }
@@ -427,19 +454,13 @@ function createAnswerStep({
       if (this.phase === 'show-fruits') {
         const cx = this.fruit.x * pixel + pixel / 2
         const cy = this.fruit.y * pixel + pixel / 2
-        drawPulseRing(ctx, cx, cy, pixel, this.t, theme)
 
         ctx.save()
         setFont(ctx, getBaseFontPx(pixel))
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
         ctx.fillStyle = theme.text
-        ctx.fillText(
-          popupText,
-          cx,
-          cy - pixel * LAYOUT.calcResultOffsetMultiplier
-        )
-        ctx.fillText(popupHint, cx, cy + pixel * LAYOUT.textYOffsetMultiplier)
+        drawPulseRing(ctx, cx, cy, pixel, this.t, theme, [popupText, popupHint])
         ctx.restore()
       }
 
@@ -511,23 +532,10 @@ export const tutorialSteps = [
       drawOverlay(ctx, w, h)
       carveHoles(ctx, pixel, [{ x: head.x, y: head.y, r: pixel }])
       drawSnake(ctx, this.snake, pixel, theme)
-      drawPulseRing(
-        ctx,
-        cx,
-        cy,
-        pixel,
-        this.t,
-        theme,
-        'Esta é a cabeça da cobra'
-      )
-      drawTexts(
-        ctx,
-        w,
-        h,
-        pixel,
-        ['Ela segue a direção que você escolher'],
-        theme
-      )
+      drawPulseRing(ctx, cx, cy, pixel, this.t, theme, [
+        'Esta é a cabeça da cobra',
+        'Ela segue a direção que você escolher',
+      ])
     },
     bindNext(canvas, finish) {
       function onClick() {
@@ -633,15 +641,31 @@ export const tutorialSteps = [
           pixel,
           this.t,
           theme,
-          'A fruta contém um número!'
+          ['A fruta contém um número!', 'Ela vira o primeiro número da conta']
+        )
+      } else if (this.phase === 'show-second') {
+        const f = this.fruits[1]
+        drawPulseRing(
+          ctx,
+          f.x * pixel + pixel / 2,
+          f.y * pixel + pixel / 2,
+          pixel,
+          this.t,
+          theme,
+          ['Agora o segundo número']
         )
       }
 
-      const msg =
-        this.phase === 'show-first' || this.phase === 'moving-to-first'
-          ? 'Ela vira o primeiro número da conta'
-          : 'Agora o segundo número'
-      drawTexts(ctx, w, h, pixel, [msg], theme)
+      if (this.phase === 'done') {
+        drawTexts(
+          ctx,
+          w,
+          h,
+          pixel,
+          ['Muito bem!', 'Clique para continuar'],
+          theme
+        )
+      }
     },
     bindNext(canvas, finish) {
       const self = this
