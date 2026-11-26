@@ -63,17 +63,32 @@
 
     <section id="screen-game" class="screen hidden">
       <header class="calc-container">
-        <button id="theme-btn" class="theme-btn">🎨</button>
-        <div class="game-info left">
-          <span id="level-display">nível: 1</span>
+        <div class="menu-wrapper">
+          <button
+            id="hamburger-btn"
+            class="hamburger-btn"
+            aria-label="Menu"
+            aria-expanded="false"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <nav id="floating-menu" class="floating-menu hidden">
+            <button id="menu-home-btn" class="floating-item">
+              🏠 Menu inicial
+            </button>
+            <!-- <button id="theme-btn" class="floating-item">🎨 Tema</button> -->
+          </nav>
         </div>
         <div class="calc">
           <div class="left-number"><span>?</span></div>
           <span>x</span>
           <div class="right-number"><span>?</span></div>
         </div>
-        <div class="game-info right">
-          <span id="score-display">0 pts</span>
+        <div class="game-info">
+          <span id="score-display">0 pontos</span><br />
+          <span id="level-display">nível: 1</span>
         </div>
       </header>
 
@@ -81,7 +96,7 @@
         <canvas id="screen"></canvas>
         <div id="game-over" class="game-over hidden">
           <h2>Fim de Jogo</h2>
-          <p id="final-score">0 pts</p>
+          <p id="final-score">0 pontos</p>
           <button id="restart-btn" class="menu-btn">Jogar Novamente</button>
           <button id="menu-btn" class="menu-btn btn-secondary">
             Menu inicial
