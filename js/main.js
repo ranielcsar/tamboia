@@ -110,12 +110,44 @@ function Game() {
     if (state) render(ctx, state)
   }
 
-  const themeBtn = document.getElementById('theme-btn'),
+  const hamburgerBtn = document.getElementById('hamburger-btn'),
+    floatingMenu = document.getElementById('floating-menu'),
+    themeBtn = document.getElementById('theme-btn'),
+    menuHomeBtn = document.getElementById('menu-home-btn'),
     themeNames = Object.keys(THEMES)
   let themeIndex = 0
+
+  function toggleMenu(force) {
+    const isOpen =
+      force ?? hamburgerBtn.getAttribute('aria-expanded') !== 'true'
+    hamburgerBtn.setAttribute('aria-expanded', String(isOpen))
+    floatingMenu.classList.toggle('hidden', !isOpen)
+  }
+
+  hamburgerBtn?.addEventListener('click', (e) => {
+    e.stopPropagation()
+    toggleMenu()
+  })
+
+  document.addEventListener('click', (e) => {
+    if (
+      !floatingMenu?.classList.contains('hidden') &&
+      !e.target.closest('.menu-wrapper')
+    ) {
+      toggleMenu(false)
+    }
+  })
+
   themeBtn?.addEventListener('click', () => {
     themeIndex = (themeIndex + 1) % themeNames.length
     applyTheme(themeNames[themeIndex])
+    toggleMenu(false)
+  })
+
+  menuHomeBtn?.addEventListener('click', () => {
+    toggleMenu(false)
+    stopLoop(state)
+    showScreen('menu')
   })
 
   window.setGameTheme = applyTheme
