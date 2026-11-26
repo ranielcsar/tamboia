@@ -29,6 +29,8 @@ export function createState(cols, rows) {
     // HUD
     displayedScore: -1,
     displayedLevel: -1,
+    displayedA: null,
+    displayedB: null,
 
     // grid de ocupação
     occupancy: new Uint8Array(cols * rows),
