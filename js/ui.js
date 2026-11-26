@@ -10,19 +10,30 @@ export function updateHUD(state, dom) {
   }
   if (score !== state.displayedScore) {
     state.displayedScore = score
-    dom.scoreDisplay.innerText = `${score} pts`
+    dom.scoreDisplay.innerText = `pontos: ${score}`
   }
 }
 
 export function updateValues(state, dom) {
   const { a, b } = state.values
-  dom.leftNumber.textContent = a === null ? '?' : a
-  dom.rightNumber.textContent = b === null ? '?' : b
+
+  if (a !== state.displayedA) {
+    state.displayedA = a
+    dom.leftNumber.textContent = a === null ? '?' : a
+    dom.leftNumber.classList.toggle('filled')
+  }
+
+  if (b !== state.displayedB) {
+    state.displayedB = b
+    dom.rightNumber.textContent = b === null ? '?' : b
+    dom.rightNumber.classList.toggle('filled')
+  }
+
   updateHUD(state, dom)
 }
 
 export function showGameOver(state, dom) {
   const score = Math.max(0, state.snake.length - 3)
-  dom.finalScoreDisplay.innerText = `${score} pts`
+  dom.finalScoreDisplay.innerText = `pontos: ${score}`
   dom.gameOverDisplay.classList.remove('hidden')
 }
