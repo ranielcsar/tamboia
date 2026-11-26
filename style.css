@@ -65,44 +65,122 @@ header.calc-container {
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  max-width: 18rem;
+  max-width: 22rem;
+  padding: 0 0.5rem;
   position: relative;
+  gap: 0.5rem;
+
+  & .game-info {
+    font-size: 1.4ch;
+    font-weight: 700;
+    text-align: center;
+    color: var(--ui-text);
+    background: rgba(255, 255, 255, 0.5);
+    padding: 0.3rem 0.7rem;
+    border-radius: 200px;
+    white-space: nowrap;
+    flex: 1;
+  }
 
   & .calc {
     display: flex;
-    justify-content: space-evenly;
+    justify-content: center;
     align-items: center;
+    gap: 0.4rem;
     flex: 2;
     font-size: 2ch;
 
     & > span {
       color: var(--ui-text);
       font-weight: 700;
+      font-size: 1.2em;
     }
 
     & > div {
-      border: 2px solid var(--ui-text);
-      background: var(--bg);
+      border: 3px solid var(--ui-text);
+      background: #fffafa;
       color: var(--ui-text);
       border-radius: 200px;
-      width: 2rem;
-      height: 2rem;
+      width: 2.2rem;
+      height: 2.2rem;
       display: flex;
       align-items: center;
       justify-content: center;
+      font-weight: 700;
+      font-size: 1.1em;
+      box-shadow: var(--shadow);
     }
   }
+}
 
-  & .game-info {
-    font-size: 1.5ch;
-    flex: 1;
-    text-align: center;
-    color: var(--ui-text);
+.menu-wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
 
-    &.right {
-      margin-right: 0.5rem;
-    }
-  }
+.hamburger-btn {
+  all: unset;
+  cursor: pointer;
+  width: 2.2rem;
+  height: 2.2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.hamburger-btn span {
+  display: block;
+  width: 1.1rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ui-text);
+  transition:
+    transform 0.2s,
+    opacity 0.2s;
+}
+
+.hamburger-btn[aria-expanded='true'] span:nth-child(1) {
+  transform: translateY(0.4rem) rotate(45deg);
+}
+
+.hamburger-btn[aria-expanded='true'] span:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger-btn[aria-expanded='true'] span:nth-child(3) {
+  transform: translateY(-0.4rem) rotate(-45deg);
+}
+
+.floating-menu {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  display: grid;
+  grid-auto-rows: 2rem;
+  justify-items: left;
+  padding: 0.4rem 1rem;
+  background: #fffafa;
+  border: 2px solid var(--ui-text);
+  border-radius: 0.8rem;
+  box-shadow: var(--shadow);
+  z-index: 20;
+  min-width: 9rem;
+  height: max-content;
+}
+
+.floating-item {
+  all: unset;
+  cursor: pointer;
+  color: var(--ui-text);
+  white-space: nowrap;
+  transition: text-decoration 0.2s;
+}
+
+.floating-item:hover {
+  text-decoration: underline dashed var(--fruit) 3px;
+  text-underline-offset: 10px;
 }
 
 main {
@@ -172,8 +250,8 @@ button.ctrl-btn {
   box-shadow: var(--shadow);
   touch-action: manipulation;
   font-size: larger;
-  width: 1.9rem;
-  height: 1.9rem;
+  width: 2.2rem;
+  height: 2.2rem;
   line-height: 1;
   text-align: center;
   padding: 0;
@@ -182,7 +260,12 @@ button.ctrl-btn {
 button.ctrl-btn.up,
 button.ctrl-btn.down {
   left: 50%;
-  margin-left: -0.875rem;
+  margin-left: -1.1rem;
+}
+button.ctrl-btn.left,
+button.ctrl-btn.right {
+  top: 50%;
+  margin-top: -1.1rem;
 }
 
 button.ctrl-btn.up {
@@ -193,22 +276,12 @@ button.ctrl-btn.down {
   bottom: 0.4rem;
 }
 
-button.ctrl-btn.left,
-button.ctrl-btn.right {
-  top: 50%;
-  margin-top: -0.875rem;
-
-  & span {
-    margin-bottom: 0.5rem;
-  }
-}
-
 button.ctrl-btn.left {
-  left: 0.4rem;
+  left: 0;
 }
 
 button.ctrl-btn.right {
-  right: 0.4rem;
+  right: 0;
 }
 
 button.ctrl-btn:active {
@@ -334,7 +407,7 @@ button.ctrl-btn:active {
   right: 1.2rem;
 }
 
-button {
+button:not(#hamburger-btn, .floating-item) {
   transition: all 0.2s !important;
 
   &:hover {
@@ -421,4 +494,22 @@ button .screen-header {
   50% {
     box-shadow: 0 0 0 6px var(--fruit-40);
   }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.5);
+  }
+  70% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.calc .left-number.filled,
+.calc .right-number.filled {
+  animation: pop 0.35s ease-out;
+  border-color: var(--fruit);
+  color: var(--fruit);
 }
