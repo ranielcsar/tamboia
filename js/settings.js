@@ -1,0 +1,73 @@
+import { THEMES } from './config.js'
+
+const LABELS = {
+  classic: 'Clássico',
+  alternativeYellow: 'Amarelo',
+  contrast: 'Contraste',
+  monochrome: 'Monocromático',
+  dalton: 'Daltonismo',
+}
+
+const SWATCH_KEYS = ['background', 'head', 'body', 'fruit', 'uiText']
+
+function renderThemeContent(target, name) {
+  const colors = THEMES[name] ?? THEMES.classic
+  target.innerHTML = ''
+
+  const label = document.createElement('span')
+  label.className = 'theme-name'
+  label.textContent = LABELS[name] ?? name
+
+  const palette = document.createElement('span')
+  palette.className = 'theme-palette'
+
+  for (const key of SWATCH_KEYS) {
+    const swatch = document.createElement('span')
+    swatch.className = 'theme-swatch'
+    swatch.style.backgroundColor = colors[key]
+    palette.appendChild(swatch)
+  }
+
+  target.append(label, palette)
+}
+
+export function bindThemeSelector(container, current, onSelect) {
+  if (!container) return
+
+  const details = container.closest('details')
+  const summary = document.getElementById('theme-summary')
+
+  if (summary) renderThemeContent(summary, current)
+
+  if (!container.dataset.bound) {
+    container.innerHTML = ''
+
+    for (const name of Object.keys(THEMES)) {
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'theme-option'
+      btn.dataset.theme = name
+
+      renderThemeContent(btn, name)
+
+      btn.addEventListener('click', () => {
+        container
+          .querySelectorAll('.theme-option')
+          .forEach((el) => el.classList.toggle('active', el === btn))
+        if (summary) renderThemeContent(summary, name)
+        if (details) details.open = false
+        onSelect(name)
+      })
+
+      container.appendChild(btn)
+    }
+
+    container.dataset.bound = 'true'
+  }
+
+  container
+    .querySelectorAll('.theme-option')
+    .forEach((el) =>
+      el.classList.toggle('active', el.dataset.theme === current)
+    )
+}
