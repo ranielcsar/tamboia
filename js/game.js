@@ -50,11 +50,30 @@ export function stopLoop(state) {
   state.rafId = null
 }
 
+function updateAnimations(state, delta) {
+  state.headPulseT = Math.max(0, state.headPulseT - delta)
+  state.shakeT = Math.max(0, state.shakeT - delta)
+
+  for (let i = state.animations.length - 1; i >= 0; i--) {
+    const a = state.animations[i]
+    a.t += delta
+    if (a.t >= a.duration) state.animations.splice(i, 1)
+  }
+
+  for (let i = state.effects.length - 1; i >= 0; i--) {
+    const e = state.effects[i]
+    e.t += delta
+    if (e.t >= e.duration) state.effects.splice(i, 1)
+  }
+}
+
 function loop(now, ctx, state, dom) {
   if (!state.running) return
   let delta = now - state.lastTime
   state.lastTime = now
   if (delta > 250) delta = 250
+
+  updateAnimations(state, delta)
 
   state.accumulator += delta
   let stepped = false
@@ -64,7 +83,15 @@ function loop(now, ctx, state, dom) {
     stepped = true
   }
 
-  if (stepped) render(ctx, state)
+  if (
+    stepped ||
+    state.animations.length ||
+    state.effects.length ||
+    state.headPulseT > 0 ||
+    state.shakeT > 0
+  ) {
+    render(ctx, state)
+  }
 
   if (state.running)
     state.rafId = requestAnimationFrame((t) => loop(t, ctx, state, dom))
@@ -83,6 +110,10 @@ export function resetGame(state, dom, ctx) {
   state.extraNormalFruits = []
   state.currentSpeed = 100
   state.queuedDirection = null
+  state.animations = []
+  state.effects = []
+  state.headPulseT = 0
+  state.shakeT = 0
 
   dom.gameOverDisplay.classList.add('hidden')
 
