@@ -1,5 +1,6 @@
 import { getTheme, getLayoutAxis } from './config.js'
 import { stopLoop } from './game.js'
+import { updateValues, updateHUD } from './ui.js'
 
 const LAYOUT = {
   overlayAlpha: 0.65,
@@ -228,7 +229,7 @@ function drawPulseRing(ctx, cx, cy, pixel, t, theme, text = null, alpha = 1) {
     setFont(ctx, getBaseFontPx(pixel))
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillStyle = theme.text
+    ctx.fillStyle = theme.stroke
     const lineHeight = getBaseFontPx(pixel) * LAYOUT.textYOffsetMultiplier
     const startY = cy + pixel * LAYOUT.textYOffsetMultiplier
     lines.forEach((line, i) => {
@@ -368,12 +369,13 @@ function createAnswerStep({
       this.moveDuration = SCENARIO.moveDuration
       this.animDuration = grow ? SCENARIO.growDuration : SCENARIO.shrinkDuration
       this.dom = dom
+      this.state = state
 
-      if (dom) {
-        dom.leftNumber.textContent = '3'
-        dom.rightNumber.textContent = '4'
-        dom.scoreDisplay.textContent = grow ? '0 pts' : '1 pts'
-      }
+      state.values = { a: 3, b: 4 }
+      state.displayedA = undefined
+      state.displayedB = undefined
+      state.displayedScore = undefined
+      updateValues(state, dom)
     },
     update(dt) {
       this.t += dt
@@ -414,10 +416,8 @@ function createAnswerStep({
           if (!grow) this.cell = null
           this.phase = 'show-done'
           this.t = 0
-          if (this.dom?.scoreDisplay) {
-            this.dom.scoreDisplay.textContent = grow ? '1 pts' : '0 pts'
-            this.dom.scoreDisplay.classList.add(HIGHLIGHT_CLASS)
-          }
+          this.state.snake = this.snake
+          updateHUD(this.state, this.dom)
         }
       }
     },
@@ -563,12 +563,13 @@ export const tutorialSteps = [
       this.moveDuration = SCENARIO.moveDuration
       this.eaten = []
       this.dom = dom
+      this.state = state
 
       if (dom?.calc) dom.calc.classList.add(HIGHLIGHT_CLASS)
-      if (dom) {
-        dom.leftNumber.textContent = '?'
-        dom.rightNumber.textContent = '?'
-      }
+      state.values = { a: null, b: null }
+      state.displayedA = undefined
+      state.displayedB = undefined
+      updateValues(state, dom)
     },
     update(dt) {
       this.t += dt
@@ -589,20 +590,17 @@ export const tutorialSteps = [
               this.phase = 'show-second'
               if (this.dom?.calc)
                 this.dom.calc.classList.remove(HIGHLIGHT_CLASS)
-              if (this.dom?.leftNumber) {
-                this.dom.leftNumber.classList.add(HIGHLIGHT_CLASS)
-                this.dom.leftNumber.textContent = this.fruits[0].value
-              }
+              this.state.values = { a: this.fruits[0].value, b: null }
+              updateValues(this.state, this.dom)
             } else {
               this.eaten.push(this.fruits[1])
               this.phase = 'done'
               shared.snake = cloneSnake(this.snake)
-              if (this.dom?.leftNumber)
-                this.dom.leftNumber.classList.remove(HIGHLIGHT_CLASS)
-              if (this.dom?.rightNumber) {
-                this.dom.rightNumber.classList.add(HIGHLIGHT_CLASS)
-                this.dom.rightNumber.textContent = this.fruits[1].value
+              this.state.values = {
+                a: this.fruits[0].value,
+                b: this.fruits[1].value,
               }
+              updateValues(this.state, this.dom)
             }
             this.t = 0
             break
@@ -724,6 +722,7 @@ function cleanupTutorial(state) {
   for (const step of tutorialSteps) {
     step.dom = null
     step.cell = null
+    step.state = null
   }
 
   shared.snake = null
