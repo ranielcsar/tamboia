@@ -82,6 +82,40 @@ export function getEmptyPosition(state) {
   return null
 }
 
+const NEAR = {
+  minDist: 2,
+  spreadX: 0.3,
+  spreadY: 0.3,
+}
+function getNearbyPosition(state, center) {
+  const rx = Math.max(1, Math.round(state.cols * NEAR.spreadX))
+  const ry = Math.max(1, Math.round(state.rows * NEAR.spreadY))
+
+  const candidates = []
+  const relaxed = []
+
+  for (let dy = -ry; dy <= ry; dy++) {
+    for (let dx = -rx; dx <= rx; dx++) {
+      const x = center.x + dx
+      const y = center.y + dy
+      if (x < 0 || y < 0 || x >= state.cols || y >= state.rows) continue
+      if (isOccupied(state, x, y)) continue
+
+      const dist = Math.max(Math.abs(dx), Math.abs(dy))
+      if (dist >= NEAR.minDist) candidates.push({ x, y })
+      else if (dist >= 1) relaxed.push({ x, y })
+    }
+  }
+
+  if (candidates.length > 0) {
+    return candidates[Math.floor(Math.random() * candidates.length)]
+  }
+  if (relaxed.length > 0) {
+    return relaxed[Math.floor(Math.random() * relaxed.length)]
+  }
+  return getEmptyPosition(state)
+}
+
 export function createFruit(state, value, position) {
   let newValue = Math.floor(Math.random() * 9) + 1
 
@@ -148,7 +182,9 @@ export function updateExtraFruits(state) {
     state.extraNormalFruits.length
 
   while (total < target) {
-    const pos = getEmptyPosition(state)
+    const pos = state.resultFruit
+      ? getNearbyPosition(state, state.resultFruit)
+      : getEmptyPosition(state)
     if (!pos) break
     const refVal = state.resultFruit ? state.resultFruit.value : undefined
     const nf = createFruit(state, refVal, pos)
