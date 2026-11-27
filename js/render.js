@@ -14,10 +14,6 @@ const ANIM = {
   shrinkUndershoot: 0.15,
 }
 
-function easeOutCubic(t) {
-  return 1 - Math.pow(1 - t, 3)
-}
-
 function easeInCubic(t) {
   return t * t * t
 }
