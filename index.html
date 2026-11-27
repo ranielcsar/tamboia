@@ -34,7 +34,15 @@
         <button class="back-btn" data-back>←</button>
         <h2>Configurações</h2>
       </header>
-      <div class="screen-content">Em desenvolvimento</div>
+      <div class="screen-content">
+        <label class="settings-row">
+          <span class="settings-label">Temas</span>
+          <details id="theme-details" class="theme-dropdown">
+            <summary id="theme-summary" class="theme-summary"></summary>
+            <div id="theme-selector" class="theme-list" role="radiogroup"></div>
+          </details>
+        </label>
+      </div>
     </section>
 
     <section id="screen-about" class="screen hidden">
@@ -78,7 +86,6 @@
             <button id="menu-home-btn" class="floating-item">
               🏠 Menu inicial
             </button>
-            <!-- <button id="theme-btn" class="floating-item">🎨 Tema</button> -->
           </nav>
         </div>
         <div class="calc">
