@@ -1,4 +1,11 @@
-import { getTheme, THEMES, setTheme } from './config.js'
+import {
+  getTheme,
+  THEMES,
+  setTheme,
+  loadStoredTheme,
+  storeTheme,
+  CONFIG,
+} from './config.js'
 import { createState } from './state.js'
 import { bindControls } from './controls.js'
 import { startLoop, resetGame, stopLoop } from './game.js'
@@ -6,6 +13,7 @@ import { updateValues } from './ui.js'
 import { render } from './render.js'
 import { bindScreens, showScreen } from './screens.js'
 import { startTutorial } from './tutorial.js'
+import { bindThemeSelector } from './settings.js'
 
 function Game() {
   bindScreens()
@@ -25,6 +33,7 @@ function Game() {
     leftNumber: document.querySelector('.left-number'),
     rightNumber: document.querySelector('.right-number'),
     controlButtons: document.querySelectorAll('.ctrl-btn[data-direction]'),
+    themeSelector: document.getElementById('theme-selector'),
   }
 
   let state = null
@@ -99,6 +108,8 @@ function Game() {
 
   function applyTheme(name) {
     setTheme(name)
+    storeTheme(name)
+    themeIndex = Math.max(0, themeNames.indexOf(CONFIG.theme))
     const t = getTheme()
     const root = document.documentElement.style
     root.setProperty('--bg', t.background)
@@ -106,7 +117,10 @@ function Game() {
     root.setProperty('--ui-text', t.uiText)
     root.setProperty('--stroke', t.stroke)
     root.setProperty('--fruit', t.fruit)
+    root.setProperty('--surface', t.surface)
+    root.setProperty('--surface-text', t.surfaceText)
     applyThemeToCanvas()
+    bindThemeSelector(dom.themeSelector, CONFIG.theme, applyTheme)
     if (state) render(ctx, state)
   }
 
@@ -116,6 +130,14 @@ function Game() {
     menuHomeBtn = document.getElementById('menu-home-btn'),
     themeNames = Object.keys(THEMES)
   let themeIndex = 0
+
+  const storedTheme = loadStoredTheme()
+  if (storedTheme && THEMES[storedTheme]) {
+    applyTheme(storedTheme)
+    themeIndex = themeNames.indexOf(storedTheme)
+  }
+
+  bindThemeSelector(dom.themeSelector, CONFIG.theme, applyTheme)
 
   function toggleMenu(force) {
     const isOpen =
@@ -141,6 +163,7 @@ function Game() {
   themeBtn?.addEventListener('click', () => {
     themeIndex = (themeIndex + 1) % themeNames.length
     applyTheme(themeNames[themeIndex])
+    bindThemeSelector(dom.themeSelector, themeNames[themeIndex], applyTheme)
     toggleMenu(false)
   })
 
