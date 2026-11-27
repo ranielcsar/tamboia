@@ -6,6 +6,7 @@ const LABELS = {
   contrast: 'Contraste',
   monochrome: 'Monocromático',
   dalton: 'Daltonismo',
+  retro: 'Retrô',
 }
 
 const SWATCH_KEYS = ['background', 'head', 'body', 'fruit', 'uiText']
