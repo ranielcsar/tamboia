@@ -2,23 +2,19 @@ import { CONFIG } from './config.js'
 
 export function createState(cols, rows) {
   return {
-    // grid
     cols,
     rows,
-    pixel: 0, // definido depois
+    pixel: 0,
 
-    // cobra
     snake: CONFIG.initialSnake.map((s) => ({ ...s })),
     direction: { ...CONFIG.initialDirection },
     queuedDirection: null,
 
-    // frutas
     fruit: null,
     resultFruit: null,
     extraNormalFruits: [],
     values: { a: null, b: null },
 
-    // loop
     currentSpeed: CONFIG.initialSpeed,
     running: false,
     rafId: null,
@@ -26,14 +22,17 @@ export function createState(cols, rows) {
     accumulator: 0,
     tutorialActive: false,
 
-    // HUD
     displayedScore: -1,
     displayedLevel: -1,
     displayedA: null,
     displayedB: null,
 
-    // grid de ocupação
     occupancy: new Uint8Array(cols * rows),
+
+    animations: [],
+    effects: [],
+    headPulseT: 0,
+    shakeT: 0,
   }
 }
 
@@ -49,4 +48,8 @@ export function resetState(state) {
   state.displayedScore = -1
   state.displayedLevel = -1
   state.occupancy.fill(0)
+  state.animations = []
+  state.effects = []
+  state.headPulseT = 0
+  state.shakeT = 0
 }
