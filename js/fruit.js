@@ -1,5 +1,45 @@
-import { CONFIG } from './config.js'
+import { CONFIG, getTheme } from './config.js'
 import { getCellIndex, addNewSnakePart } from './snake.js'
+
+const FX = {
+  flashDuration: 400,
+  shakeDuration: 400,
+  growDuration: 400,
+  shrinkDuration: 400,
+  headPulseDuration: 300,
+  particleDuration: 450,
+  particleCount: 6,
+  particleDistance: 1.4,
+}
+
+function spawnParticles(state, cell, color) {
+  const particles = []
+  for (let i = 0; i < FX.particleCount; i++) {
+    particles.push({
+      angle: (Math.PI * 2 * i) / FX.particleCount + Math.random() * 0.4,
+      distance: FX.particleDistance * (0.7 + Math.random() * 0.6),
+    })
+  }
+  state.effects.push({
+    type: 'particles',
+    x: cell.x,
+    y: cell.y,
+    color,
+    t: 0,
+    duration: FX.particleDuration,
+    particles,
+  })
+}
+
+function spawnCellAnim(state, cell, type, duration) {
+  if (!cell) return
+  state.animations.push({
+    type,
+    cell: { x: cell.x, y: cell.y },
+    t: 0,
+    duration,
+  })
+}
 
 function isOccupied(state, x, y) {
   if (state.occupancy[getCellIndex(state, x, y)] === 1) return true
@@ -156,18 +196,29 @@ export function resetValuesAndFruits(state) {
 
 export function hasEatedFruit(state) {
   const snake = state.snake
+  const fruitColor = getTheme().fruit
 
   for (let i = 0; i < state.extraNormalFruits.length; i++) {
     if (hasEatFruit(snake, state.extraNormalFruits[i])) {
-      const eatenVal = state.extraNormalFruits[i].value
+      const eaten = state.extraNormalFruits[i]
+      const eatenVal = eaten.value
       state.extraNormalFruits.splice(i, 1)
+      spawnCellAnim(state, eaten, 'flash', FX.flashDuration)
+      spawnParticles(state, eaten, fruitColor)
+
       if (!state.values.a) {
         state.values.a = eatenVal
       } else if (!state.values.b) {
         state.values.b = eatenVal
       } else if (state.values.a && state.values.b && state.resultFruit) {
         resetValuesAndFruits(state)
-        snake.pop()
+        const removed = snake.pop()
+        if (removed) {
+          state.occupancy[getCellIndex(state, removed.x, removed.y)] = 0
+          spawnCellAnim(state, removed, 'shrink', FX.shrinkDuration)
+          spawnParticles(state, removed, fruitColor)
+          state.shakeT = FX.shakeDuration
+        }
       }
       checkSpeed(state)
       return
@@ -175,6 +226,10 @@ export function hasEatedFruit(state) {
   }
 
   if (hasEatFruit(snake, state.fruit)) {
+    const eaten = state.fruit
+    spawnCellAnim(state, eaten, 'flash', FX.flashDuration)
+    spawnParticles(state, eaten, fruitColor)
+
     if (!state.values.a) {
       state.values.a = state.fruit.value
       state.fruit = createFruit(state)
@@ -183,16 +238,26 @@ export function hasEatedFruit(state) {
     } else if (state.values.a && state.values.b && state.resultFruit) {
       resetValuesAndFruits(state)
       const removed = snake.pop()
-      if (removed)
+      if (removed) {
         state.occupancy[getCellIndex(state, removed.x, removed.y)] = 0
+        spawnCellAnim(state, removed, 'shrink', FX.shrinkDuration)
+        spawnParticles(state, removed, fruitColor)
+        state.shakeT = FX.shakeDuration
+      }
     }
     checkSpeed(state)
     return
   }
 
   if (state.resultFruit && hasEatFruit(snake, state.resultFruit)) {
+    const eaten = state.resultFruit
+    spawnCellAnim(state, eaten, 'flash', FX.flashDuration)
+    spawnParticles(state, eaten, fruitColor)
     resetValuesAndFruits(state)
     addNewSnakePart(state)
+    const newTail = state.snake[state.snake.length - 1]
+    spawnCellAnim(state, newTail, 'grow', FX.growDuration)
+    state.headPulseT = FX.headPulseDuration
     checkSpeed(state)
   }
 }
