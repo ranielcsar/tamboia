@@ -76,7 +76,7 @@ export const CONFIG = {
   initialDirection: { x: 1, y: 0 },
   initialSpeed: 100,
   minSpeed: 50,
-  speedStep: 5,
+  speedStep: 10,
   levelScoreStep: 10,
   maxFruits: 6,
   theme: 'classic',
