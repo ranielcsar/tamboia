@@ -7,15 +7,19 @@ export const THEMES = {
     uiText: '#161619',
     stroke: 'snow',
     background: 'khaki',
+    surface: '#fffafa',
+    surfaceText: '#161619',
   },
   alternativeYellow: {
-    head: '#a7aefb',
-    body: '#fbf4a7',
-    fruit: '#a7fbca',
-    text: '#2d3748',
-    uiText: '#ffffff',
-    stroke: '#264653',
-    background: '#caa7fb',
+    head: '#f59e0b',
+    body: '#fef08a',
+    fruit: '#84cc16',
+    text: '#1e293b',
+    uiText: '#1e293b',
+    stroke: '#1e293b',
+    background: '#fefce8',
+    surface: '#fffafa',
+    surfaceText: '#1e293b',
   },
   contrast: {
     head: '#00ff00',
@@ -25,15 +29,19 @@ export const THEMES = {
     uiText: '#ffffff',
     stroke: '#ffffff',
     background: '#000000',
+    surface: '#595962',
+    surfaceText: '#ffffff',
   },
-  playful: {
-    head: '#2ecc71',
-    body: '#1abc9c',
-    fruit: '#e74c3c',
-    text: '#ffffff',
-    uiText: '#2c3e50',
-    stroke: '#ffffff',
-    background: '#f1f2f6',
+  monochrome: {
+    head: '#072607',
+    body: '#2e8b57',
+    fruit: '#3da93d',
+    text: '#f4fbf4',
+    uiText: '#0b2e0b',
+    stroke: '#f4fbf4',
+    background: '#edf7ed',
+    surface: '#fffafa',
+    surfaceText: '#0b2e0b',
   },
   dalton: {
     head: '#0072b2',
@@ -43,6 +51,19 @@ export const THEMES = {
     uiText: '#000000',
     stroke: '#ffffff',
     background: '#f5f5f5',
+    surface: '#fffafa',
+    surfaceText: '#000000',
+  },
+  retro: {
+    head: '#0f380f',
+    body: '#54670d',
+    fruit: '#e0a800',
+    text: '#e0f8d0',
+    uiText: '#0f380f',
+    stroke: '#9bbc0f',
+    background: '#8bac0f',
+    surface: '#e0f8d0',
+    surfaceText: '#0f380f',
   },
 }
 
@@ -61,12 +82,27 @@ export const CONFIG = {
   theme: 'classic',
 }
 
+const THEME_STORAGE_KEY = 'tamboia:theme'
 export function getTheme() {
   return THEMES[CONFIG.theme] ?? THEMES.classic
 }
 
 export function setTheme(name) {
   if (THEMES[name]) CONFIG.theme = name
+}
+
+export function loadStoredTheme() {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function storeTheme(name) {
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, name)
+  } catch {}
 }
 
 export function getLayoutAxis() {
