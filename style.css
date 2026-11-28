@@ -93,17 +93,17 @@ button:not(#hamburger-btn, .floating-item):active {
 .screen {
   position: fixed;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  grid-template-rows: 0.2fr 2fr;
 }
 
 .screen-header {
   display: flex;
   width: 100%;
-  padding: 2rem 1rem;
-  gap: 2rem;
+  padding: 2rem 1rem 0.5rem;
+  gap: 1.4rem;
   align-items: center;
+  margin: auto;
 }
 
 .screen-header h2 {
@@ -115,11 +115,12 @@ button:not(#hamburger-btn, .floating-item):active {
 .screen-content {
   width: 95%;
   max-width: 40rem;
-  padding: 1rem;
+  padding: 0.7rem 1rem 1.3rem;
   line-height: 1.5;
   font-size: 1.7ch;
   color: var(--ui-text);
   overflow: auto;
+  margin: auto;
 }
 
 @media screen and (min-width: 768px) {
@@ -155,7 +156,7 @@ button .screen-header {
 
 /* ===== SCREEN: MENU ===== */
 .menu-header {
-  margin: 20vh auto 0;
+  margin: 10vh auto 0;
 }
 
 .menu-header h1 {
@@ -165,12 +166,16 @@ button .screen-header {
 }
 
 .menu-nav {
-  margin-top: 3rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  display: grid;
+  grid-auto-rows: 4rem;
+  margin-top: 2rem;
   width: 100%;
   max-width: 16rem;
+
+  @media screen and (min-width: 768px) {
+    gap: 1rem;
+    margin: 2rem auto;
+  }
 }
 
 .menu-btn {
@@ -184,10 +189,8 @@ button .screen-header {
   cursor: pointer;
   box-shadow: var(--shadow);
   position: relative;
-}
 
-@media screen and (max-width: 768px) {
-  .menu-btn {
+  @media screen and (max-width: 768px) {
     width: 65%;
     margin: auto;
   }
@@ -218,6 +221,13 @@ button .screen-header {
   color: var(--surface-text);
   font-weight: 700;
   box-shadow: var(--shadow);
+
+  font-size: 1.5ch;
+  letter-spacing: 0.03rem;
+
+  @media screen and (min-width: 768px) {
+    font-size: inherit;
+  }
 }
 
 .theme-summary::-webkit-details-marker {
@@ -248,6 +258,12 @@ button .screen-header {
   border-radius: 0.8rem;
   background: color-mix(in srgb, var(--surface) 60%, transparent);
   color: var(--surface-text);
+  font-size: 1.3ch;
+  letter-spacing: 0.05rem;
+
+  @media screen and (min-width: 768px) {
+    font-size: inherit;
+  }
 }
 
 .theme-option {
@@ -278,9 +294,15 @@ button .screen-header {
 }
 
 .theme-swatch {
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 0.7rem;
+  height: 0.7rem;
   display: block;
+
+  @media screen and (min-width: 768px) {
+    width: 1.1rem;
+    height: 1.1rem;
+    display: block;
+  }
 }
 
 .theme-swatch + .theme-swatch {
@@ -440,6 +462,7 @@ main {
   position: relative;
   display: flex;
   overflow: hidden;
+  margin: auto;
 }
 
 #screen {
