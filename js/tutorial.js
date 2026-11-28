@@ -49,7 +49,8 @@ function getInitialHead(state) {
   const head = { x: 3, y: 3 }
   if (axis === 'y') {
     head.x = Math.floor(state.cols / 2)
-    head.y = Math.min(state.rows - 1, SCENARIO.endDistance + 2)
+    const tailReach = SCENARIO.endDistance + SCENARIO.answerFruitDistance
+    head.y = Math.max(2, Math.floor((state.rows - tailReach) / 4))
   } else {
     head.y = Math.floor(state.rows / 2)
     head.x = Math.min(state.cols - 1, SCENARIO.endDistance + 2)
