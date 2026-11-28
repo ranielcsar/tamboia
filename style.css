@@ -120,7 +120,10 @@ button:not(#hamburger-btn, .floating-item):active {
   font-size: 1.7ch;
   color: var(--ui-text);
   overflow: auto;
-  margin: auto;
+
+  @media screen and (min-width: 768px) {
+    margin: auto;
+  }
 }
 
 @media screen and (min-width: 768px) {
@@ -462,7 +465,10 @@ main {
   position: relative;
   display: flex;
   overflow: hidden;
-  margin: auto;
+
+  @media screen and (min-width: 768px) {
+    margin: auto;
+  }
 }
 
 #screen {
