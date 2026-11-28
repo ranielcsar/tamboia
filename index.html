@@ -13,7 +13,88 @@
     />
     <meta name="apple-touch-fullscreen" content="yes" />
     <title>Tamboia</title>
+    <link
+      rel="preload"
+      href="./assets/Fredoka-Regular.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="./assets/Fredoka-Bold.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
     <link rel="stylesheet" href="style.css" />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem('tamboia:theme')
+        const themes = {
+          classic: {
+            '--bg': 'khaki',
+            '--text': '#ffffff',
+            '--ui-text': '#161619',
+            '--stroke': 'snow',
+            '--fruit': '#c33',
+            '--surface': '#fffafa',
+            '--surface-text': '#161619',
+          },
+          alternativeYellow: {
+            '--bg': '#fefce8',
+            '--text': '#1e293b',
+            '--ui-text': '#1e293b',
+            '--stroke': '#1e293b',
+            '--fruit': '#84cc16',
+            '--surface': '#fffafa',
+            '--surface-text': '#1e293b',
+          },
+          contrast: {
+            '--bg': '#000000',
+            '--text': '#ffffff',
+            '--ui-text': '#ffffff',
+            '--stroke': '#ffffff',
+            '--fruit': '#ff0000',
+            '--surface': '#595962',
+            '--surface-text': '#ffffff',
+          },
+          monochrome: {
+            '--bg': '#edf7ed',
+            '--text': '#f4fbf4',
+            '--ui-text': '#0b2e0b',
+            '--stroke': '#f4fbf4',
+            '--fruit': '#3da93d',
+            '--surface': '#fffafa',
+            '--surface-text': '#0b2e0b',
+          },
+          dalton: {
+            '--bg': '#f5f5f5',
+            '--text': '#000000',
+            '--ui-text': '#000000',
+            '--stroke': '#ffffff',
+            '--fruit': '#e69f00',
+            '--surface': '#fffafa',
+            '--surface-text': '#000000',
+          },
+          retro: {
+            '--bg': '#8bac0f',
+            '--text': '#e0f8d0',
+            '--ui-text': '#0f380f',
+            '--stroke': '#9bbc0f',
+            '--fruit': '#e0a800',
+            '--surface': '#e0f8d0',
+            '--surface-text': '#0f380f',
+          },
+        }
+        const vars = themes[savedTheme]
+        if (vars) {
+          for (const [k, v] of Object.entries(vars)) {
+            document.documentElement.style.setProperty(k, v)
+          }
+        }
+      } catch (e) {}
+    </script>
   </head>
 
   <body>
@@ -129,6 +210,15 @@
       </footer> -->
     </section>
 
+    <script>
+      try {
+        const tutorialBtn = document.getElementById('btn-tutorial')
+        const done = localStorage.getItem('tamboia:tutorialSeen') === '1'
+        if (tutorialBtn && done) {
+          tutorialBtn.classList.remove('hidden')
+        }
+      } catch (e) {}
+    </script>
     <script type="module" src="js/main.js"></script>
   </body>
 </html>
