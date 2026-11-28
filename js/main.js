@@ -15,10 +15,36 @@ import { bindScreens, showScreen } from './screens.js'
 import { startTutorial } from './tutorial.js'
 import { bindThemeSelector } from './settings.js'
 
-function Game() {
-  bindScreens()
-  showScreen('menu')
+function applyThemeVariables(name) {
+  setTheme(name)
+  const t = getTheme()
+  const root = document.documentElement.style
+  root.setProperty('--bg', t.background)
+  root.setProperty('--text', t.text)
+  root.setProperty('--ui-text', t.uiText)
+  root.setProperty('--stroke', t.stroke)
+  root.setProperty('--fruit', t.fruit)
+  root.setProperty('--surface', t.surface)
+  root.setProperty('--surface-text', t.surfaceText)
+  return t
+}
 
+const initialStoredTheme = loadStoredTheme()
+if (initialStoredTheme && THEMES[initialStoredTheme]) {
+  applyThemeVariables(initialStoredTheme)
+}
+
+async function waitForFonts() {
+  if (!document.fonts?.ready) return
+  try {
+    await Promise.race([
+      document.fonts.ready,
+      new Promise((resolve) => setTimeout(resolve, 2000)),
+    ])
+  } catch {}
+}
+
+async function Game() {
   const main = document.querySelector('#screen-game main'),
     canvas = main.querySelector('#screen'),
     ctx = canvas.getContext('2d')
@@ -38,6 +64,7 @@ function Game() {
 
   let state = null
   let controlsBound = false
+  let fontsReady = false
 
   function getPixelValue(w, h) {
     let wd = 16,
@@ -45,6 +72,12 @@ function Game() {
     if (w > 1360) wd *= 3
     if (h > 600) hd *= 3
     return Math.min(Math.floor(w / wd), Math.floor(h / hd))
+  }
+
+  function applyCanvasFont(pixel) {
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.font = `${pixel / 1.4}px Fredoka`
   }
 
   function setupCanvas() {
@@ -59,9 +92,7 @@ function Game() {
     canvas.height = ROWS * PIXEL
 
     ctx.strokeStyle = getTheme().stroke
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.font = `${PIXEL / 1.4}px Fredoka`
+    applyCanvasFont(PIXEL)
 
     state = createState(COLS, ROWS)
     state.pixel = PIXEL
@@ -104,21 +135,13 @@ function Game() {
     const t = getTheme()
     ctx.strokeStyle = t.stroke
     ctx.fillStyle = t.text
+    if (state?.pixel) applyCanvasFont(state.pixel)
   }
 
   function applyTheme(name) {
-    setTheme(name)
+    applyThemeVariables(name)
     storeTheme(name)
     themeIndex = Math.max(0, themeNames.indexOf(CONFIG.theme))
-    const t = getTheme()
-    const root = document.documentElement.style
-    root.setProperty('--bg', t.background)
-    root.setProperty('--text', t.text)
-    root.setProperty('--ui-text', t.uiText)
-    root.setProperty('--stroke', t.stroke)
-    root.setProperty('--fruit', t.fruit)
-    root.setProperty('--surface', t.surface)
-    root.setProperty('--surface-text', t.surfaceText)
     applyThemeToCanvas()
     bindThemeSelector(dom.themeSelector, CONFIG.theme, applyTheme)
     if (state) render(ctx, state)
@@ -131,13 +154,28 @@ function Game() {
     themeNames = Object.keys(THEMES)
   let themeIndex = 0
 
-  const storedTheme = loadStoredTheme()
-  if (storedTheme && THEMES[storedTheme]) {
-    applyTheme(storedTheme)
-    themeIndex = themeNames.indexOf(storedTheme)
+  await waitForFonts()
+  fontsReady = true
+
+  bindScreens()
+  showScreen('menu')
+
+  if (initialStoredTheme && THEMES[initialStoredTheme]) {
+    applyTheme(initialStoredTheme)
+    themeIndex = themeNames.indexOf(initialStoredTheme)
+  } else {
+    applyThemeToCanvas()
   }
 
   bindThemeSelector(dom.themeSelector, CONFIG.theme, applyTheme)
+
+  document.fonts?.addEventListener?.('loadingdone', () => {
+    if (!fontsReady) return
+    if (state?.pixel) {
+      applyCanvasFont(state.pixel)
+      render(ctx, state)
+    }
+  })
 
   function toggleMenu(force) {
     const isOpen =
