@@ -12,39 +12,52 @@ const ANIM = {
   shakeMagnitude: 3,
   growOvershoot: 0.18,
   shrinkUndershoot: 0.15,
+  waveSpread: 3.5,
+  waveAmplitude: 0.25,
 }
 
 function easeInCubic(t) {
   return t * t * t
 }
 
-function easeOutBack(t, overshoot = ANIM.growOvershoot) {
-  const c = overshoot * 1.70158
-  return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2)
+function easeGrowWave(t) {
+  const base = Math.sin(t * Math.PI * 0.5)
+  const pulse = Math.sin(t * Math.PI) * ANIM.waveAmplitude
+  return base + pulse * t
 }
 
-function findAnimForCell(state, cell) {
-  if (!cell) return null
-  for (const a of state.animations) {
-    if (a.cell && a.cell.x === cell.x && a.cell.y === cell.y) return a
+function buildAnimMap(animations) {
+  const map = new Map()
+  for (let i = 0; i < animations.length; i++) {
+    const a = animations[i]
+    if (a.cell) {
+      map.set(`${a.cell.x},${a.cell.y}`, a)
+    }
   }
-  return null
+  return map
 }
 
-function drawCellRect(ctx, x, y, pixel, theme, scale = 1, alpha = 1) {
+function drawRectSegment(ctx, x, y, pixel, fill, stroke, scale, alpha) {
   const size = pixel * scale
   const offset = (pixel - size) / 2
-  ctx.save()
   ctx.globalAlpha = alpha
-  ctx.lineWidth = 1
-  ctx.strokeStyle = theme.stroke
-  ctx.fillStyle = theme.body
+  ctx.fillStyle = fill
+  ctx.strokeStyle = stroke
   ctx.fillRect(x * pixel + offset, y * pixel + offset, size, size)
   ctx.strokeRect(x * pixel + offset, y * pixel + offset, size, size)
-  ctx.restore()
 }
 
-export function drawSnake(ctx, state, theme) {
+function getWaveScale(waveP, waveLength, segIndex) {
+  if (waveP < 0 || waveLength <= 0) return 1
+  const span = waveLength + ANIM.waveSpread
+  const center = waveP * span - ANIM.waveSpread * 0.5
+  const dist = Math.abs(segIndex - center)
+  if (dist >= ANIM.waveSpread) return 1
+  const phase = 1 - dist / ANIM.waveSpread
+  return 1 + Math.sin(phase * Math.PI * 0.5) * ANIM.waveAmplitude
+}
+
+export function drawSnake(ctx, state, theme, animMap) {
   const { snake, pixel } = state
   if (snake.length === 0) return
 
@@ -65,55 +78,39 @@ export function drawSnake(ctx, state, theme) {
   }
 
   ctx.save()
+  ctx.lineWidth = 1
   ctx.translate(shakeX, shakeY)
 
   for (let i = snake.length - 1; i >= 0; i--) {
     const s = snake[i]
-    const anim = findAnimForCell(state, s)
+    const anim = animMap ? animMap.get(`${s.x},${s.y}`) : null
 
-    let scale = 1
+    let scale = getWaveScale(waveP, waveLength, i)
     let alpha = 1
-
-    if (waveP >= 0 && waveLength > 0) {
-      const segPhase = Math.max(0, Math.min(1, waveP * (waveLength + 1) - i))
-      scale *= 1 + Math.sin(segPhase * Math.PI) * 0.25
-    }
 
     if (anim) {
       const p = Math.min(1, anim.t / anim.duration)
       if (anim.type === 'grow') {
-        scale = easeOutBack(p)
+        scale = easeGrowWave(p)
+        alpha = Math.sin(p * Math.PI * 0.5)
       } else if (anim.type === 'shrink') {
         scale = 1 - easeInCubic(p)
         alpha = 1 - p
       }
     }
 
-    if (i === 0) {
-      ctx.save()
-      ctx.fillStyle = theme.head
-      ctx.strokeStyle = theme.stroke
-      ctx.lineWidth = 1
-      ctx.globalAlpha = alpha
-
-      const size = pixel * scale
-      const offset = (pixel - size) / 2
-      ctx.fillRect(s.x * pixel + offset, s.y * pixel + offset, size, size)
-      ctx.strokeRect(s.x * pixel + offset, s.y * pixel + offset, size, size)
-      ctx.restore()
-    } else {
-      drawCellRect(ctx, s.x, s.y, pixel, theme, scale, alpha)
-    }
+    const fill = i === 0 ? theme.head : theme.body
+    drawRectSegment(ctx, s.x, s.y, pixel, fill, theme.stroke, scale, alpha)
   }
 
   ctx.restore()
 }
 
-export function drawFruit(ctx, state, fruit, theme) {
+export function drawFruit(ctx, state, fruit, theme, animMap) {
   if (!fruit) return
   const { pixel } = state
 
-  const anim = findAnimForCell(state, fruit)
+  const anim = animMap ? animMap.get(`${fruit.x},${fruit.y}`) : null
   let scale = 1
   let alpha = 1
   let shakeX = 0
@@ -134,50 +131,59 @@ export function drawFruit(ctx, state, fruit, theme) {
   const bx = fruit.x * pixel + offset + shakeX
   const by = fruit.y * pixel + offset
 
-  ctx.save()
   ctx.globalAlpha = alpha
   ctx.fillStyle = theme.fruit
   ctx.fillRect(bx, by, size, size)
   ctx.fillStyle = theme.text
   ctx.fillText(fruit.value, bx + size / 2, by + size / 2)
-  ctx.restore()
 }
 
-function drawParticles(ctx, state, theme) {
+function drawParticles(ctx, state) {
   if (state.effects.length === 0) return
   const { pixel } = state
+  const baseSize = pixel * ANIM.particleSize
 
-  ctx.save()
-  for (const e of state.effects) {
+  for (let i = 0; i < state.effects.length; i++) {
+    const e = state.effects[i]
     if (e.type !== 'particles') continue
     const p = e.t / e.duration
     const alpha = 1 - p
     const cx = e.x * pixel + pixel / 2
     const cy = e.y * pixel + pixel / 2
-    const baseSize = pixel * ANIM.particleSize
+    const size = baseSize * (1 - p * 0.5)
 
-    for (const particle of e.particles) {
+    ctx.globalAlpha = alpha
+    ctx.fillStyle = e.color
+
+    for (let j = 0; j < e.particles.length; j++) {
+      const particle = e.particles[j]
       const dist = particle.distance * p
       const px = cx + Math.cos(particle.angle) * dist * pixel
       const py = cy + Math.sin(particle.angle) * dist * pixel
-      const size = baseSize * (1 - p * 0.5)
-
-      ctx.globalAlpha = alpha
-      ctx.fillStyle = e.color
       ctx.fillRect(px - size / 2, py - size / 2, size, size)
     }
   }
-  ctx.restore()
 }
 
 export function render(ctx, state) {
   if (state.tutorialActive) return
   const theme = getTheme()
+  const animMap =
+    state.animations.length > 0 ? buildAnimMap(state.animations) : null
+
+  ctx.save()
   ctx.strokeStyle = theme.stroke
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-  drawSnake(ctx, state, theme)
-  if (state.fruit) drawFruit(ctx, state, state.fruit, theme)
-  if (state.resultFruit) drawFruit(ctx, state, state.resultFruit, theme)
-  for (const f of state.extraNormalFruits) drawFruit(ctx, state, f, theme)
-  drawParticles(ctx, state, theme)
+
+  drawSnake(ctx, state, theme, animMap)
+
+  if (state.fruit) drawFruit(ctx, state, state.fruit, theme, animMap)
+  if (state.resultFruit)
+    drawFruit(ctx, state, state.resultFruit, theme, animMap)
+  for (let i = 0; i < state.extraNormalFruits.length; i++) {
+    drawFruit(ctx, state, state.extraNormalFruits[i], theme, animMap)
+  }
+
+  drawParticles(ctx, state)
+  ctx.restore()
 }
