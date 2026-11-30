@@ -48,6 +48,13 @@ export function drawSnake(ctx, state, theme) {
   const { snake, pixel } = state
   if (snake.length === 0) return
 
+  let waveP = -1
+  let waveLength = 0
+  if (state.growWave) {
+    waveP = Math.min(1, state.growWave.t / state.growWave.duration)
+    waveLength = state.growWave.length
+  }
+
   let shakeX = 0
   let shakeY = 0
   if (state.shakeT > 0) {
@@ -67,6 +74,11 @@ export function drawSnake(ctx, state, theme) {
     let scale = 1
     let alpha = 1
 
+    if (waveP >= 0 && waveLength > 0) {
+      const segPhase = Math.max(0, Math.min(1, waveP * (waveLength + 1) - i))
+      scale *= 1 + Math.sin(segPhase * Math.PI) * 0.25
+    }
+
     if (anim) {
       const p = Math.min(1, anim.t / anim.duration)
       if (anim.type === 'grow') {
@@ -84,12 +96,7 @@ export function drawSnake(ctx, state, theme) {
       ctx.lineWidth = 1
       ctx.globalAlpha = alpha
 
-      const headPulse =
-        state.headPulseT > 0
-          ? 1 + (1 - state.headPulseT / ANIM.headPulseDuration) * 0.25
-          : 1
-      const finalScale = scale * headPulse
-      const size = pixel * finalScale
+      const size = pixel * scale
       const offset = (pixel - size) / 2
       ctx.fillRect(s.x * pixel + offset, s.y * pixel + offset, size, size)
       ctx.strokeRect(s.x * pixel + offset, s.y * pixel + offset, size, size)
