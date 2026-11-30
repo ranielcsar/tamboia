@@ -31,7 +31,7 @@ export function createState(cols, rows) {
 
     animations: [],
     effects: [],
-    headPulseT: 0,
+    growWave: null,
     shakeT: 0,
   }
 }
@@ -50,6 +50,6 @@ export function resetState(state) {
   state.occupancy.fill(0)
   state.animations = []
   state.effects = []
-  state.headPulseT = 0
+  state.growWave = null
   state.shakeT = 0
 }
