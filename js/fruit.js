@@ -1,5 +1,5 @@
 import { CONFIG, getTheme } from './config.js'
-import { getCellIndex, addNewSnakePart } from './snake.js'
+import { getCellIndex } from './snake.js'
 
 const FX = {
   flashDuration: 400,
@@ -10,6 +10,18 @@ const FX = {
   particleDuration: 450,
   particleCount: 6,
   particleDistance: 1.4,
+}
+
+const GROW_WAVE = {
+  baseDuration: 120,
+  perSegmentDuration: 40,
+  amplitude: 0.25,
+}
+
+const NEAR = {
+  minCenterDist: 6,
+  maxCenterDist: 12,
+  minFruitDist: 2,
 }
 
 function spawnParticles(state, cell, color) {
@@ -31,7 +43,7 @@ function spawnParticles(state, cell, color) {
   })
 }
 
-function spawnCellAnim(state, cell, type, duration) {
+export function spawnCellAnim(state, cell, type, duration) {
   if (!cell) return
   state.animations.push({
     type,
@@ -39,6 +51,17 @@ function spawnCellAnim(state, cell, type, duration) {
     t: 0,
     duration,
   })
+}
+
+export function startGrowWave(state) {
+  state.growWave = {
+    t: 0,
+    duration:
+      GROW_WAVE.baseDuration +
+      GROW_WAVE.perSegmentDuration * state.snake.length,
+    length: state.snake.length,
+    pendingGrow: true,
+  }
 }
 
 function isOccupied(state, x, y) {
@@ -53,6 +76,84 @@ function isOccupied(state, x, y) {
   )
     return true
   return false
+}
+
+function getManhattanDist(a, b) {
+  return Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
+}
+
+function isFarEnoughFromExistingFruits(state, x, y, minDist) {
+  const fruits = [
+    ...state.extraNormalFruits,
+    state.fruit,
+    state.resultFruit,
+  ].filter(Boolean)
+
+  return fruits.every((f) => getManhattanDist({ x, y }, f) >= minDist)
+}
+
+function collectNearbyCandidates(
+  state,
+  center,
+  minCenterDist,
+  maxCenterDist,
+  minFruitDist
+) {
+  const candidates = []
+
+  for (let y = 0; y < state.rows; y++) {
+    for (let x = 0; x < state.cols; x++) {
+      if (isOccupied(state, x, y)) continue
+
+      const distFromCenter = getManhattanDist({ x, y }, center)
+      if (distFromCenter < minCenterDist || distFromCenter > maxCenterDist)
+        continue
+      if (!isFarEnoughFromExistingFruits(state, x, y, minFruitDist)) continue
+
+      candidates.push({ x, y })
+    }
+  }
+
+  return candidates
+}
+
+function getNearbyPosition(state, center) {
+  if (!center) return null
+
+  const ideal = collectNearbyCandidates(
+    state,
+    center,
+    NEAR.minCenterDist,
+    NEAR.maxCenterDist,
+    NEAR.minFruitDist
+  )
+  if (ideal.length > 0) {
+    return ideal[Math.floor(Math.random() * ideal.length)]
+  }
+
+  const relaxedSpacing = collectNearbyCandidates(
+    state,
+    center,
+    NEAR.minCenterDist,
+    NEAR.maxCenterDist + 4,
+    1
+  )
+  if (relaxedSpacing.length > 0) {
+    return relaxedSpacing[Math.floor(Math.random() * relaxedSpacing.length)]
+  }
+
+  const anyNearby = collectNearbyCandidates(
+    state,
+    center,
+    4,
+    Math.max(state.cols, state.rows),
+    0
+  )
+  if (anyNearby.length > 0) {
+    return anyNearby[Math.floor(Math.random() * anyNearby.length)]
+  }
+
+  return null
 }
 
 export function getEmptyPosition(state) {
@@ -82,38 +183,8 @@ export function getEmptyPosition(state) {
   return null
 }
 
-const NEAR = {
-  minDist: 2,
-  spreadX: 0.3,
-  spreadY: 0.3,
-}
-function getNearbyPosition(state, center) {
-  const rx = Math.max(1, Math.round(state.cols * NEAR.spreadX))
-  const ry = Math.max(1, Math.round(state.rows * NEAR.spreadY))
-
-  const candidates = []
-  const relaxed = []
-
-  for (let dy = -ry; dy <= ry; dy++) {
-    for (let dx = -rx; dx <= rx; dx++) {
-      const x = center.x + dx
-      const y = center.y + dy
-      if (x < 0 || y < 0 || x >= state.cols || y >= state.rows) continue
-      if (isOccupied(state, x, y)) continue
-
-      const dist = Math.max(Math.abs(dx), Math.abs(dy))
-      if (dist >= NEAR.minDist) candidates.push({ x, y })
-      else if (dist >= 1) relaxed.push({ x, y })
-    }
-  }
-
-  if (candidates.length > 0) {
-    return candidates[Math.floor(Math.random() * candidates.length)]
-  }
-  if (relaxed.length > 0) {
-    return relaxed[Math.floor(Math.random() * relaxed.length)]
-  }
-  return getEmptyPosition(state)
+function getResultAnchor(state) {
+  return state.resultFruit || state.fruit || state.snake[0] || null
 }
 
 export function createFruit(state, value, position) {
@@ -157,7 +228,7 @@ export function createFruit(state, value, position) {
     }
   }
 
-  const pos = position || getEmptyPosition(state)
+  const pos = position || getNearbyPosition(state, getResultAnchor(state))
   if (!pos) return null
   return { x: pos.x, y: pos.y, value: newValue }
 }
@@ -181,10 +252,10 @@ export function updateExtraFruits(state) {
     (state.resultFruit ? 1 : 0) +
     state.extraNormalFruits.length
 
+  const anchor = getResultAnchor(state)
+
   while (total < target) {
-    const pos = state.resultFruit
-      ? getNearbyPosition(state, state.resultFruit)
-      : getEmptyPosition(state)
+    const pos = getNearbyPosition(state, anchor)
     if (!pos) break
     const refVal = state.resultFruit ? state.resultFruit.value : undefined
     const nf = createFruit(state, refVal, pos)
@@ -290,10 +361,7 @@ export function hasEatedFruit(state) {
     spawnCellAnim(state, eaten, 'flash', FX.flashDuration)
     spawnParticles(state, eaten, fruitColor)
     resetValuesAndFruits(state)
-    addNewSnakePart(state)
-    const newTail = state.snake[state.snake.length - 1]
-    spawnCellAnim(state, newTail, 'grow', FX.growDuration)
-    state.headPulseT = FX.headPulseDuration
+    startGrowWave(state)
     checkSpeed(state)
   }
 }
