@@ -1,4 +1,5 @@
-import { moveSnake, addNewSnakePart } from './snake.js'
+import { CONFIG } from './config.js'
+import { moveSnake, addNewSnakePart, getCellIndex } from './snake.js'
 import {
   hasEatedFruit,
   createFruit,
@@ -9,6 +10,9 @@ import {
 } from './fruit.js'
 import { render } from './render.js'
 import { updateValues, showGameOver } from './ui.js'
+
+const FX_GROW_DURATION = 600
+const MAX_FRAME_DELTA = 250
 
 export function gameLoop(_, state, dom) {
   if (state.snake.length < 3) {
@@ -23,6 +27,7 @@ export function gameLoop(_, state, dom) {
   }
 
   hasEatedFruit(state)
+  updateValues(state, dom)
 
   if (
     state.values.a !== null &&
@@ -34,7 +39,6 @@ export function gameLoop(_, state, dom) {
   }
 
   updateExtraFruits(state)
-  updateValues(state, dom)
 }
 
 export function startLoop(ctx, state, dom) {
@@ -52,7 +56,7 @@ export function stopLoop(state) {
 }
 
 function updateAnimations(state, delta) {
-  state.shakeT = Math.max(0, state.shakeT - delta)
+  state.shakeT = state.shakeT > delta ? state.shakeT - delta : 0
 
   if (state.growWave) {
     state.growWave.t += delta
@@ -63,7 +67,7 @@ function updateAnimations(state, delta) {
       state.growWave.pendingGrow = false
       addNewSnakePart(state)
       const newTail = state.snake[state.snake.length - 1]
-      spawnCellAnim(state, newTail, 'grow', 400)
+      spawnCellAnim(state, newTail, 'grow', FX_GROW_DURATION)
       state.growWave = null
     }
   }
@@ -85,7 +89,7 @@ function loop(now, ctx, state, dom) {
   if (!state.running) return
   let delta = now - state.lastTime
   state.lastTime = now
-  if (delta > 250) delta = 250
+  if (delta > MAX_FRAME_DELTA) delta = MAX_FRAME_DELTA
 
   updateAnimations(state, delta)
 
@@ -99,16 +103,17 @@ function loop(now, ctx, state, dom) {
 
   if (
     stepped ||
-    state.animations.length ||
-    state.effects.length ||
+    state.animations.length > 0 ||
+    state.effects.length > 0 ||
     state.growWave !== null ||
     state.shakeT > 0
   ) {
     render(ctx, state)
   }
 
-  if (state.running)
+  if (state.running) {
     state.rafId = requestAnimationFrame((t) => loop(t, ctx, state, dom))
+  }
 }
 
 function gameOver(state, dom) {
@@ -117,26 +122,29 @@ function gameOver(state, dom) {
 }
 
 export function resetGame(state, dom, ctx) {
-  resetValuesAndFruits(state)
-  state.values = { a: null, b: null }
-  state.fruit = createFruit(state)
-  state.resultFruit = null
-  state.extraNormalFruits = []
-  state.currentSpeed = 100
+  stopLoop(state)
+
+  state.snake.length = 0
+  state.occupancy.fill(0)
+  for (let i = 0; i < CONFIG.initialSnake.length; i++) {
+    const seg = CONFIG.initialSnake[i]
+    state.snake.push({ x: seg.x, y: seg.y })
+    state.occupancy[getCellIndex(state, seg.x, seg.y)] = 1
+  }
+
+  state.direction = {
+    x: CONFIG.initialDirection.x,
+    y: CONFIG.initialDirection.y,
+  }
   state.queuedDirection = null
-  state.animations = []
-  state.effects = []
+  state.currentSpeed = CONFIG.initialSpeed
+  state.animations.length = 0
+  state.effects.length = 0
   state.growWave = null
   state.shakeT = 0
 
+  resetValuesAndFruits(state)
   dom.gameOverDisplay.classList.add('hidden')
 
-  state.snake.length = 0
-  state.snake.push({ x: 3, y: 1 }, { x: 2, y: 1 }, { x: 1, y: 1 })
-  state.direction = { x: 1, y: 0 }
-  state.occupancy.fill(0)
-  for (const s of state.snake) state.occupancy[s.y * state.cols + s.x] = 1
-
-  stopLoop(state)
   startLoop(ctx, state, dom)
 }
