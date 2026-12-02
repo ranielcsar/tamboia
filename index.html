@@ -34,55 +34,67 @@
         const themes = {
           classic: {
             '--bg': 'khaki',
+            '--head': 'darkgreen',
+            '--body': 'seagreen',
+            '--fruit': '#c33',
             '--text': '#ffffff',
             '--ui-text': '#161619',
             '--stroke': 'snow',
-            '--fruit': '#c33',
             '--surface': '#fffafa',
             '--surface-text': '#161619',
           },
           alternativeYellow: {
             '--bg': '#fefce8',
+            '--head': '#f59e0b',
+            '--body': '#fef08a',
+            '--fruit': '#84cc16',
             '--text': '#1e293b',
             '--ui-text': '#1e293b',
             '--stroke': '#1e293b',
-            '--fruit': '#84cc16',
             '--surface': '#fffafa',
             '--surface-text': '#1e293b',
           },
           contrast: {
             '--bg': '#000000',
+            '--head': '#00ff00',
+            '--body': '#008000',
+            '--fruit': '#ff0000',
             '--text': '#ffffff',
             '--ui-text': '#ffffff',
             '--stroke': '#ffffff',
-            '--fruit': '#ff0000',
             '--surface': '#595962',
             '--surface-text': '#ffffff',
           },
           monochrome: {
             '--bg': '#edf7ed',
+            '--head': '#072607',
+            '--body': '#2e8b57',
+            '--fruit': '#3da93d',
             '--text': '#f4fbf4',
             '--ui-text': '#0b2e0b',
             '--stroke': '#f4fbf4',
-            '--fruit': '#3da93d',
             '--surface': '#fffafa',
             '--surface-text': '#0b2e0b',
           },
           dalton: {
             '--bg': '#f5f5f5',
+            '--head': '#0072b2',
+            '--body': '#56b4e9',
+            '--fruit': '#e69f00',
             '--text': '#000000',
             '--ui-text': '#000000',
             '--stroke': '#ffffff',
-            '--fruit': '#e69f00',
             '--surface': '#fffafa',
             '--surface-text': '#000000',
           },
           retro: {
             '--bg': '#8bac0f',
+            '--head': '#0f380f',
+            '--body': '#54670d',
+            '--fruit': '#e0a800',
             '--text': '#e0f8d0',
             '--ui-text': '#0f380f',
             '--stroke': '#9bbc0f',
-            '--fruit': '#e0a800',
             '--surface': '#e0f8d0',
             '--surface-text': '#0f380f',
           },
@@ -101,6 +113,13 @@
     <section id="screen-menu" class="screen">
       <header class="menu-header">
         <h1>Tamboia</h1>
+        <div class="tamboia">
+          <div class="part"></div>
+          <div class="part"></div>
+          <div class="part head"></div>
+
+          <div class="fruit">1</div>
+        </div>
       </header>
       <nav class="menu-nav">
         <button id="btn-start" class="menu-btn">Iniciar</button>
