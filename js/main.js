@@ -20,6 +20,8 @@ function applyThemeVariables(name) {
   const t = getTheme()
   const root = document.documentElement.style
   root.setProperty('--bg', t.background)
+  root.setProperty('--head', t.head)
+  root.setProperty('--body', t.body)
   root.setProperty('--text', t.text)
   root.setProperty('--ui-text', t.uiText)
   root.setProperty('--stroke', t.stroke)
@@ -66,12 +68,18 @@ async function Game() {
   let controlsBound = false
   let fontsReady = false
 
-  function getPixelValue(w, h) {
-    let wd = 16,
-      hd = 9
-    if (w > 1360) wd *= 3
-    if (h > 600) hd *= 3
-    return Math.min(Math.floor(w / wd), Math.floor(h / hd))
+  function getPixelValue(width, height) {
+    const minCellSize = 24
+    const maxCellSize = 48
+    const targetCells = 24
+
+    const smallerSide = width < height ? width : height
+    const rawSize = Math.floor(smallerSide / targetCells)
+
+    if (rawSize < minCellSize) return minCellSize
+    if (rawSize > maxCellSize) return maxCellSize
+
+    return rawSize
   }
 
   function applyCanvasFont(pixel) {
