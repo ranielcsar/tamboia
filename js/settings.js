@@ -9,7 +9,7 @@ const LABELS = {
   retro: 'Retrô',
 }
 
-const SWATCH_KEYS = ['background', 'head', 'body', 'fruit', 'uiText']
+const SWATCH_KEYS = ['background', 'uiText', 'body', 'head', 'fruit']
 
 function renderThemeContent(target, name) {
   const colors = THEMES[name] ?? THEMES.classic
