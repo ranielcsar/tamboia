@@ -736,3 +736,99 @@ button.ctrl-btn:active {
   animation: levelUp 0.45s ease-out;
   border-radius: 200px;
 }
+
+/* ===== SCREEN: ABOUT — TABS ===== */
+.about-tabs {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.about-tab {
+  all: unset;
+  cursor: pointer;
+  padding: 0.5rem 1.1rem;
+  border-radius: 200px;
+  font-size: 1.4ch;
+  font-weight: 700;
+  color: var(--ui-text);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  box-shadow: var(--shadow);
+  transition: all 0.2s;
+  text-align: center;
+  flex: 1 1 auto;
+  white-space: nowrap;
+  width: auto !important;
+  margin: 0 !important;
+}
+
+.about-tab:hover {
+  transform: translateY(2px);
+  box-shadow: var(--shadow-active);
+}
+
+.about-tab.active {
+  background: var(--fruit);
+  color: var(--text);
+  box-shadow: var(--shadow-active);
+  transform: translateY(2px);
+}
+
+.about-panel {
+  display: none;
+}
+
+.about-panel.active {
+  display: block;
+}
+
+.about-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.about-links li {
+  padding: 0;
+  border: 2px solid var(--ui-text);
+  border-radius: 0.8rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.about-links a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  width: 100%;
+  color: var(--surface-text);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.5ch;
+  transition: background 0.15s;
+}
+
+.about-links a:hover {
+  background: color-mix(in srgb, var(--fruit) 20%, transparent);
+}
+
+.about-link-icon {
+  font-size: 1.3em;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2em;
+  height: 1.2em;
+}
+
+@media screen and (min-width: 768px) {
+  .about-links a {
+    font-size: 1.7ch;
+  }
+}
