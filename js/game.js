@@ -29,13 +29,14 @@ export function gameLoop(_, state, dom) {
   hasEatedFruit(state)
   updateValues(state, dom)
 
-  if (
-    state.values.a !== null &&
-    state.values.b !== null &&
-    !state.resultFruit
-  ) {
-    state.resultFruit = createResultFruit(state, state.values.a, state.values.b)
-    state.fruit = createFruit(state, state.resultFruit.value)
+  const values = state.values
+  const a = values.a
+  const b = values.b
+
+  if (a !== null && b !== null && !state.resultFruit) {
+    const rf = createResultFruit(state, a, b)
+    state.resultFruit = rf
+    state.fruit = createFruit(state, rf.value)
   }
 
   updateExtraFruits(state)
@@ -58,30 +59,31 @@ export function stopLoop(state) {
 function updateAnimations(state, delta) {
   state.shakeT = state.shakeT > delta ? state.shakeT - delta : 0
 
-  if (state.growWave) {
-    state.growWave.t += delta
-    if (
-      state.growWave.t >= state.growWave.duration &&
-      state.growWave.pendingGrow
-    ) {
-      state.growWave.pendingGrow = false
+  const gw = state.growWave
+  if (gw !== null) {
+    gw.t += delta
+    if (gw.t >= gw.duration && gw.pendingGrow) {
+      gw.pendingGrow = false
       addNewSnakePart(state)
-      const newTail = state.snake[state.snake.length - 1]
+      const snake = state.snake
+      const newTail = snake[snake.length - 1]
       spawnCellAnim(state, newTail, 'grow', FX_GROW_DURATION)
       state.growWave = null
     }
   }
 
-  for (let i = state.animations.length - 1; i >= 0; i--) {
-    const a = state.animations[i]
+  const anims = state.animations
+  for (let i = anims.length - 1; i >= 0; i--) {
+    const a = anims[i]
     a.t += delta
-    if (a.t >= a.duration) state.animations.splice(i, 1)
+    if (a.t >= a.duration) anims.splice(i, 1)
   }
 
-  for (let i = state.effects.length - 1; i >= 0; i--) {
-    const e = state.effects[i]
+  const effects = state.effects
+  for (let i = effects.length - 1; i >= 0; i--) {
+    const e = effects[i]
     e.t += delta
-    if (e.t >= e.duration) state.effects.splice(i, 1)
+    if (e.t >= e.duration) effects.splice(i, 1)
   }
 }
 
@@ -93,11 +95,12 @@ function loop(now, ctx, state, dom) {
 
   updateAnimations(state, delta)
 
+  const speed = state.currentSpeed
   state.accumulator += delta
   let stepped = false
-  while (state.running && state.accumulator >= state.currentSpeed) {
+  while (state.running && state.accumulator >= speed) {
     gameLoop(ctx, state, dom)
-    state.accumulator -= state.currentSpeed
+    state.accumulator -= speed
     stepped = true
   }
 
@@ -124,12 +127,17 @@ function gameOver(state, dom) {
 export function resetGame(state, dom, ctx) {
   stopLoop(state)
 
-  state.snake.length = 0
-  state.occupancy.fill(0)
-  for (let i = 0; i < CONFIG.initialSnake.length; i++) {
-    const seg = CONFIG.initialSnake[i]
-    state.snake.push({ x: seg.x, y: seg.y })
-    state.occupancy[getCellIndex(state, seg.x, seg.y)] = 1
+  const snake = state.snake
+  const occupancy = state.occupancy
+  const initial = CONFIG.initialSnake
+  const initialLen = initial.length
+
+  snake.length = 0
+  occupancy.fill(0)
+  for (let i = 0; i < initialLen; i++) {
+    const seg = initial[i]
+    snake.push({ x: seg.x, y: seg.y })
+    occupancy[getCellIndex(state, seg.x, seg.y)] = 1
   }
 
   state.direction = {
