@@ -220,6 +220,27 @@ async function Game() {
   })
 
   window.setGameTheme = applyTheme
+
+  document.querySelectorAll('.about-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab
+
+      document.querySelectorAll('.about-tab').forEach((t) => {
+        t.classList.remove('active')
+        t.setAttribute('aria-selected', 'false')
+      })
+
+      document.querySelectorAll('.about-panel').forEach((panel) => {
+        panel.classList.remove('active')
+      })
+
+      tab.classList.add('active')
+      tab.setAttribute('aria-selected', 'true')
+      document
+        .querySelector(`.about-panel[data-panel="${target}"]`)
+        ?.classList.add('active')
+    })
+  })
 }
 
 Game()
