@@ -183,7 +183,7 @@ button .screen-header {
     width: 1.25rem;
     height: 1.25rem;
     background-color: var(--fruit);
-    color: var(--ui-text);
+    color: var(--text);
     margin-left: 2rem;
     text-align: center;
     vertical-align: middle;
