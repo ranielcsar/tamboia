@@ -6,6 +6,7 @@ export const SOUNDS = {
 }
 
 const AUDIO_CACHE = {}
+let unlocked = false
 
 export function playSound(src) {
   if (!AUDIO_CACHE[src]) {
@@ -17,3 +18,28 @@ export function playSound(src) {
   audio.currentTime = 0
   audio.play().catch(() => {})
 }
+
+export function unlockAudio() {
+  if (unlocked) return
+  unlocked = true
+
+  const primer = new Audio(SOUNDS.eat)
+  primer.muted = true
+  primer
+    .play()
+    .then(() => {
+      primer.pause()
+      primer.currentTime = 0
+      Object.values(SOUNDS).forEach((src) => {
+        if (!AUDIO_CACHE[src]) {
+          const a = new Audio(src)
+          a.preload = 'auto'
+          AUDIO_CACHE[src] = a
+        }
+      })
+    })
+    .catch(() => {})
+}
+
+document.addEventListener('touchend', unlockAudio, { once: true })
+document.addEventListener('pointerdown', unlockAudio, { once: true })
