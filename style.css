@@ -120,6 +120,7 @@ button:not(#hamburger-btn, .floating-item):active {
   font-size: 1.7ch;
   color: var(--ui-text);
   overflow: auto;
+  height: 100%;
 
   @media screen and (min-width: 768px) {
     margin: auto;
@@ -235,6 +236,18 @@ button .screen-header {
 }
 
 /* ===== SCREEN: SETTINGS ===== */
+.settings-cnt {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+
+  & .settings-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+}
+
 .theme-dropdown {
   width: 100%;
 }
@@ -339,6 +352,60 @@ button .screen-header {
 
 .theme-swatch + .theme-swatch {
   border-left: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+.volume-control {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 0.9rem;
+  border-radius: 200px;
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  border: 2px solid var(--ui-text);
+  outline: none;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--fruit);
+  border: 2px solid var(--ui-text);
+  cursor: pointer;
+}
+
+.volume-slider::-moz-range-thumb {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--fruit);
+  border: 2px solid var(--ui-text);
+  cursor: pointer;
+}
+
+.volume-slider::-moz-range-track {
+  height: 0.9rem;
+  border-radius: 200px;
+  background: transparent;
+}
+
+.volume-value {
+  min-width: 3.2rem;
+  text-align: right;
+  font-weight: 700;
+  font-size: 1.4ch;
+  color: var(--ui-text);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ===== SCREEN: ABOUT ===== */
