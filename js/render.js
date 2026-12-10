@@ -1,12 +1,12 @@
 import { getTheme } from './config.js'
 
-const ANIM = {
+const ANIMATION = {
   growDuration: 400,
   shrinkDuration: 400,
   headPulseDuration: 300,
   shakeDuration: 200,
   particleDuration: 450,
-  particleCount: 6,
+  particleCount: 8,
   particleSpeed: 0.004,
   particleSize: 0.18,
   shakeMagnitude: 3,
@@ -18,203 +18,237 @@ const ANIM = {
 
 const HALF_PI = Math.PI * 0.5
 
-function easeInCubic(t) {
-  return t * t * t
+function easeInCubic(progress) {
+  return progress * progress * progress
 }
 
-function easeGrowWave(t) {
-  const base = Math.sin(t * HALF_PI)
-  const pulse = Math.sin(t * Math.PI) * ANIM.waveAmplitude
-  return base + pulse * t
+function easeGrowWave(progress) {
+  const baseCurve = Math.sin(progress * HALF_PI),
+    pulseCurve = Math.sin(progress * Math.PI) * ANIMATION.waveAmplitude
+  return baseCurve + pulseCurve * progress
 }
 
-function buildAnimMap(animations) {
-  const map = new Map()
-  for (let i = 0; i < animations.length; i++) {
-    const a = animations[i]
-    if (a.cell) {
-      map.set(`${a.cell.x},${a.cell.y}`, a)
+function buildAnimationMap(animations) {
+  const animationMap = new Map()
+  for (
+    let animationIndex = 0;
+    animationIndex < animations.length;
+    animationIndex++
+  ) {
+    const animation = animations[animationIndex]
+    if (animation.cell) {
+      animationMap.set(`${animation.cell.x},${animation.cell.y}`, animation)
     }
   }
-  return map
+  return animationMap
 }
 
-function drawRectSegment(ctx, x, y, pixel, fill, stroke, scale, alpha) {
-  const size = pixel * scale
-  const offset = (pixel - size) * 0.5
-  const px = x * pixel + offset
-  const py = y * pixel + offset
-  ctx.globalAlpha = alpha
-  ctx.fillStyle = fill
-  ctx.strokeStyle = stroke
-  ctx.fillRect(px, py, size, size)
-  ctx.strokeRect(px, py, size, size)
+function drawRectSegment(
+  context,
+  cellX,
+  cellY,
+  pixelSize,
+  fillColor,
+  strokeColor,
+  scale,
+  alpha
+) {
+  const scaledSize = pixelSize * scale,
+    centeringOffset = (pixelSize - scaledSize) * 0.5,
+    screenX = cellX * pixelSize + centeringOffset,
+    screenY = cellY * pixelSize + centeringOffset
+  context.globalAlpha = alpha
+  context.fillStyle = fillColor
+  context.strokeStyle = strokeColor
+  context.fillRect(screenX, screenY, scaledSize, scaledSize)
+  context.strokeRect(screenX, screenY, scaledSize, scaledSize)
 }
 
-function getWaveScale(waveP, waveLength, segIndex) {
-  if (waveP < 0 || waveLength <= 0) return 1
-  const span = waveLength + ANIM.waveSpread
-  const center = waveP * span - ANIM.waveSpread * 0.5
-  const dist = Math.abs(segIndex - center)
-  if (dist >= ANIM.waveSpread) return 1
-  const phase = 1 - dist / ANIM.waveSpread
-  return 1 + Math.sin(phase * HALF_PI) * ANIM.waveAmplitude
+function getWaveScale(waveProgress, waveLength, segmentIndex) {
+  if (waveProgress < 0 || waveLength <= 0) return 1
+  const waveSpan = waveLength + ANIMATION.waveSpread,
+    waveCenter = waveProgress * waveSpan - ANIMATION.waveSpread * 0.5,
+    distanceFromCenter = Math.abs(segmentIndex - waveCenter)
+  if (distanceFromCenter >= ANIMATION.waveSpread) return 1
+  const proximityPhase = 1 - distanceFromCenter / ANIMATION.waveSpread
+  return 1 + Math.sin(proximityPhase * HALF_PI) * ANIMATION.waveAmplitude
 }
 
-export function drawSnake(ctx, state, theme, animMap) {
-  const snake = state.snake
-  const len = snake.length
-  if (len === 0) return
+export function drawSnake(context, state, theme, animationMap) {
+  const snake = state.snake,
+    snakeLength = snake.length
+  if (snakeLength === 0) return
 
-  const pixel = state.pixel
-  let waveP = -1
-  let waveLength = 0
+  const pixelSize = state.pixel
+  let waveProgress = -1,
+    waveLength = 0
   if (state.growWave) {
-    waveP = state.growWave.t / state.growWave.duration
-    if (waveP > 1) waveP = 1
+    waveProgress = state.growWave.t / state.growWave.duration
+    if (waveProgress > 1) waveProgress = 1
     waveLength = state.growWave.length
   }
 
-  let shakeX = 0
-  let shakeY = 0
+  let shakeOffsetX = 0,
+    shakeOffsetY = 0
   if (state.shakeT > 0) {
-    const p = 1 - state.shakeT / ANIM.shakeDuration
-    const amp = ANIM.shakeMagnitude * (1 - p)
-    shakeX = Math.sin(p * Math.PI * 8) * amp
-    shakeY = Math.cos(p * Math.PI * 6) * amp * 0.5
+    const shakeProgress = 1 - state.shakeT / ANIMATION.shakeDuration,
+      shakeAmplitude = ANIMATION.shakeMagnitude * (1 - shakeProgress)
+    shakeOffsetX = Math.sin(shakeProgress * Math.PI * 8) * shakeAmplitude
+    shakeOffsetY = Math.cos(shakeProgress * Math.PI * 6) * shakeAmplitude * 0.5
   }
 
-  const headFill = theme.head
-  const bodyFill = theme.body
-  const stroke = theme.stroke
+  const headFillColor = theme.head,
+    bodyFillColor = theme.body,
+    strokeColor = theme.stroke
 
-  ctx.save()
-  ctx.lineWidth = 1
-  ctx.translate(shakeX, shakeY)
+  context.save()
+  context.lineWidth = 1
+  context.translate(shakeOffsetX, shakeOffsetY)
 
-  for (let i = len - 1; i >= 0; i--) {
-    const s = snake[i]
-    const anim = animMap !== null ? animMap.get(`${s.x},${s.y}`) : null
+  for (let segmentIndex = snakeLength - 1; segmentIndex >= 0; segmentIndex--) {
+    const segment = snake[segmentIndex],
+      animation =
+        animationMap !== null
+          ? animationMap.get(`${segment.x},${segment.y}`)
+          : null
 
-    let scale = getWaveScale(waveP, waveLength, i)
-    let alpha = 1
+    let segmentScale = getWaveScale(waveProgress, waveLength, segmentIndex),
+      segmentAlpha = 1
 
-    if (anim !== null && anim !== undefined) {
-      const p = anim.t / anim.duration
-      const cp = p > 1 ? 1 : p
-      if (anim.type === 'grow') {
-        scale = easeGrowWave(cp)
-        alpha = Math.sin(cp * HALF_PI)
-      } else if (anim.type === 'shrink') {
-        scale = 1 - easeInCubic(cp)
-        alpha = 1 - cp
+    if (animation !== null && animation !== undefined) {
+      const rawProgress = animation.t / animation.duration,
+        clampedProgress = rawProgress > 1 ? 1 : rawProgress
+      if (animation.type === 'grow') {
+        segmentScale = easeGrowWave(clampedProgress)
+        segmentAlpha = Math.sin(clampedProgress * HALF_PI)
+      } else if (animation.type === 'shrink') {
+        segmentScale = 1 - easeInCubic(clampedProgress)
+        segmentAlpha = 1 - clampedProgress
       }
     }
 
     drawRectSegment(
-      ctx,
-      s.x,
-      s.y,
-      pixel,
-      i === 0 ? headFill : bodyFill,
-      stroke,
-      scale,
-      alpha
+      context,
+      segment.x,
+      segment.y,
+      pixelSize,
+      segmentIndex === 0 ? headFillColor : bodyFillColor,
+      strokeColor,
+      segmentScale,
+      segmentAlpha
     )
   }
 
-  ctx.restore()
+  context.restore()
 }
 
-export function drawFruit(ctx, state, fruit, theme, animMap) {
+export function drawFruit(context, state, fruit, theme, animationMap) {
   if (!fruit) return
-  const pixel = state.pixel
+  const pixelSize = state.pixel
 
-  const anim = animMap !== null ? animMap.get(`${fruit.x},${fruit.y}`) : null
-  let scale = 1
-  let alpha = 1
-  let shakeX = 0
+  const animation =
+    animationMap !== null ? animationMap.get(`${fruit.x},${fruit.y}`) : null
+  let fruitScale = 1,
+    fruitAlpha = 1,
+    fruitShakeX = 0
 
-  if (anim !== null && anim !== undefined) {
-    const p = anim.t / anim.duration
-    const cp = p > 1 ? 1 : p
-    if (anim.type === 'flash') {
-      scale = 1 + Math.sin(cp * Math.PI) * 0.35
-      alpha = 1 - cp
-    } else if (anim.type === 'shake') {
-      shakeX = Math.sin(cp * Math.PI * 8) * pixel * 0.25
-      alpha = 1 - cp * 0.5
+  if (animation !== null && animation !== undefined) {
+    const rawProgress = animation.t / animation.duration,
+      clampedProgress = rawProgress > 1 ? 1 : rawProgress
+    if (animation.type === 'flash') {
+      fruitScale = 1 + Math.sin(clampedProgress * Math.PI) * 0.35
+      fruitAlpha = 1 - clampedProgress
+    } else if (animation.type === 'shake') {
+      fruitShakeX = Math.sin(clampedProgress * Math.PI * 8) * pixelSize * 0.25
+      fruitAlpha = 1 - clampedProgress * 0.5
     }
   }
 
-  const size = pixel * scale
-  const offset = (pixel - size) * 0.5
-  const bx = fruit.x * pixel + offset + shakeX
-  const by = fruit.y * pixel + offset
+  const scaledSize = pixelSize * fruitScale,
+    centeringOffset = (pixelSize - scaledSize) * 0.5,
+    fruitX = fruit.x * pixelSize + centeringOffset + fruitShakeX,
+    fruitY = fruit.y * pixelSize + centeringOffset
 
-  ctx.globalAlpha = alpha
-  ctx.fillStyle = theme.fruit
-  ctx.fillRect(bx, by, size, size)
-  ctx.fillStyle = theme.text
-  ctx.fillText(fruit.value, bx + size * 0.5, by + size * 0.5)
+  context.globalAlpha = fruitAlpha
+  context.fillStyle = theme.fruit
+  context.fillRect(fruitX, fruitY, scaledSize, scaledSize)
+  context.fillStyle = theme.text
+  context.fillText(
+    fruit.value,
+    fruitX + scaledSize * 0.5,
+    fruitY + scaledSize * 0.5
+  )
 }
 
-function drawParticles(ctx, state) {
-  const effects = state.effects
-  const elen = effects.length
-  if (elen === 0) return
+function drawParticles(context, state) {
+  const effects = state.effects,
+    effectsLength = effects.length
+  if (effectsLength === 0) return
 
-  const pixel = state.pixel
-  const baseSize = pixel * ANIM.particleSize
+  const pixelSize = state.pixel,
+    baseParticleSize = pixelSize * ANIMATION.particleSize
 
-  for (let i = 0; i < elen; i++) {
-    const e = effects[i]
-    if (e.type !== 'particles') continue
-    const p = e.t / e.duration
-    const alpha = 1 - p
-    const cx = e.x * pixel + pixel * 0.5
-    const cy = e.y * pixel + pixel * 0.5
-    const size = baseSize * (1 - p * 0.5)
-    const half = size * 0.5
-    const particles = e.particles
-    const plen = particles.length
+  for (let effectIndex = 0; effectIndex < effectsLength; effectIndex++) {
+    const effect = effects[effectIndex]
+    if (effect.type !== 'particles') continue
+    const effectProgress = effect.t / effect.duration,
+      effectAlpha = 1 - effectProgress,
+      effectCenterX = effect.x * pixelSize + pixelSize * 0.5,
+      effectCenterY = effect.y * pixelSize + pixelSize * 0.5,
+      particleSize = baseParticleSize * (1 - effectProgress * 0.5),
+      particleHalf = particleSize * 0.5,
+      particles = effect.particles,
+      particlesLength = particles.length
 
-    ctx.globalAlpha = alpha
-    ctx.fillStyle = e.color
+    context.globalAlpha = effectAlpha
+    context.fillStyle = effect.color
 
-    for (let j = 0; j < plen; j++) {
-      const particle = particles[j]
-      const dist = particle.distance * p * pixel
-      const angle = particle.angle
-      const px = cx + Math.cos(angle) * dist
-      const py = cy + Math.sin(angle) * dist
-      ctx.fillRect(px - half, py - half, size, size)
+    for (
+      let particleIndex = 0;
+      particleIndex < particlesLength;
+      particleIndex++
+    ) {
+      const particle = particles[particleIndex],
+        particleDistance = particle.distance * effectProgress * pixelSize,
+        particleAngle = particle.angle,
+        particleX = effectCenterX + Math.cos(particleAngle) * particleDistance,
+        particleY = effectCenterY + Math.sin(particleAngle) * particleDistance
+      context.fillRect(
+        particleX - particleHalf,
+        particleY - particleHalf,
+        particleSize,
+        particleSize
+      )
     }
   }
 }
 
-export function render(ctx, state) {
+export function render(context, state) {
   if (state.tutorialActive) return
-  const theme = getTheme()
-  const animMap =
-    state.animations.length > 0 ? buildAnimMap(state.animations) : null
+  const theme = getTheme(),
+    animationMap =
+      state.animations.length > 0 ? buildAnimationMap(state.animations) : null
 
-  ctx.save()
-  ctx.strokeStyle = theme.stroke
-  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+  context.save()
+  context.strokeStyle = theme.stroke
+  context.clearRect(0, 0, context.canvas.width, context.canvas.height)
 
-  drawSnake(ctx, state, theme, animMap)
+  drawSnake(context, state, theme, animationMap)
 
-  if (state.fruit) drawFruit(ctx, state, state.fruit, theme, animMap)
+  if (state.fruit) drawFruit(context, state, state.fruit, theme, animationMap)
   if (state.resultFruit)
-    drawFruit(ctx, state, state.resultFruit, theme, animMap)
+    drawFruit(context, state, state.resultFruit, theme, animationMap)
 
-  const extras = state.extraNormalFruits
-  const xlen = extras.length
-  for (let i = 0; i < xlen; i++) {
-    drawFruit(ctx, state, extras[i], theme, animMap)
+  const extraFruits = state.extraNormalFruits,
+    extraFruitsLength = extraFruits.length
+  for (
+    let extraFruitIndex = 0;
+    extraFruitIndex < extraFruitsLength;
+    extraFruitIndex++
+  ) {
+    drawFruit(context, state, extraFruits[extraFruitIndex], theme, animationMap)
   }
 
-  drawParticles(ctx, state)
-  ctx.restore()
+  drawParticles(context, state)
+  context.restore()
 }
