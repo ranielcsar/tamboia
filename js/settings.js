@@ -1,11 +1,11 @@
 import { THEMES } from './config.js'
+import { getVolume, setVolume, playSound, SOUNDS } from './audio.js'
 
 const LABELS = {
   classic: 'Clássico',
-  alternativeYellow: 'Amarelo',
+  autumn: 'Outono',
   contrast: 'Contraste',
   monochrome: 'Monocromático',
-  dalton: 'Daltonismo',
   retro: 'Retrô',
 }
 
@@ -71,4 +71,25 @@ export function bindThemeSelector(container, current, onSelect) {
     .forEach((el) =>
       el.classList.toggle('active', el.dataset.theme === current)
     )
+}
+
+export function bindVolumeSlider(input, valueLabel) {
+  if (!input) return
+
+  const updateLabel = (v) => {
+    if (valueLabel) valueLabel.textContent = `${Math.round(v * 100)}%`
+  }
+
+  input.value = String(getVolume())
+  updateLabel(getVolume())
+
+  input.addEventListener('input', () => {
+    const v = parseFloat(input.value)
+    setVolume(v)
+    updateLabel(v)
+  })
+
+  input.addEventListener('change', () => {
+    playSound(SOUNDS.eat)
+  })
 }
