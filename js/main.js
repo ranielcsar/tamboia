@@ -14,6 +14,7 @@ import { render } from './render.js'
 import { bindScreens, showScreen } from './screens.js'
 import { startTutorial } from './tutorial.js'
 import { bindThemeSelector } from './settings.js'
+import { bindVolumeSlider } from './settings.js'
 
 function applyThemeVariables(name) {
   setTheme(name)
@@ -241,6 +242,11 @@ async function Game() {
         ?.classList.add('active')
     })
   })
+
+  bindVolumeSlider(
+    document.getElementById('volume-slider'),
+    document.getElementById('volume-value')
+  )
 }
 
 Game()
