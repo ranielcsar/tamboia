@@ -14,9 +14,12 @@ const FX = {
 }
 
 const GROW_WAVE = {
-  baseDuration: 70,
-  perSegmentDuration: 12,
-  amplitude: 0.25,
+  minDuration: 230,
+  maxDuration: 470,
+  perSegmentDuration: 8,
+  baseAmplitude: 0.25,
+  amplitudeBoost: 0.8,
+  maxAmplitude: 0.5,
 }
 
 const NEAR = {
@@ -60,10 +63,17 @@ export function spawnCellAnim(state, cell, type, duration) {
 
 export function startGrowWave(state) {
   const len = state.snake.length
+  const rawDuration = GROW_WAVE.minDuration + GROW_WAVE.perSegmentDuration * len
+  const duration =
+    rawDuration < GROW_WAVE.maxDuration ? rawDuration : GROW_WAVE.maxDuration
+  const amplitude =
+    GROW_WAVE.baseAmplitude + GROW_WAVE.amplitudeBoost / (len > 0 ? len : 1)
   state.growWave = {
     t: 0,
-    duration: GROW_WAVE.baseDuration + GROW_WAVE.perSegmentDuration * len,
+    duration,
     length: len,
+    amplitude:
+      amplitude < GROW_WAVE.maxAmplitude ? amplitude : GROW_WAVE.maxAmplitude,
     pendingGrow: true,
   }
 }
