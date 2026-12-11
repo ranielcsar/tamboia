@@ -64,14 +64,14 @@ function drawRectSegment(
   context.strokeRect(screenX, screenY, scaledSize, scaledSize)
 }
 
-function getWaveScale(waveProgress, waveLength, segmentIndex) {
+function getWaveScale(waveProgress, waveLength, waveAmplitude, segmentIndex) {
   if (waveProgress < 0 || waveLength <= 0) return 1
   const waveSpan = waveLength + ANIMATION.waveSpread,
     waveCenter = waveProgress * waveSpan - ANIMATION.waveSpread * 0.5,
     distanceFromCenter = Math.abs(segmentIndex - waveCenter)
   if (distanceFromCenter >= ANIMATION.waveSpread) return 1
   const proximityPhase = 1 - distanceFromCenter / ANIMATION.waveSpread
-  return 1 + Math.sin(proximityPhase * HALF_PI) * ANIMATION.waveAmplitude
+  return 1 + Math.sin(proximityPhase * HALF_PI) * waveAmplitude
 }
 
 export function drawSnake(context, state, theme, animationMap) {
@@ -81,11 +81,13 @@ export function drawSnake(context, state, theme, animationMap) {
 
   const pixelSize = state.pixel
   let waveProgress = -1,
-    waveLength = 0
+    waveLength = 0,
+    waveAmplitude = 0
   if (state.growWave) {
     waveProgress = state.growWave.t / state.growWave.duration
     if (waveProgress > 1) waveProgress = 1
     waveLength = state.growWave.length
+    waveAmplitude = state.growWave.amplitude
   }
 
   let shakeOffsetX = 0,
@@ -112,7 +114,12 @@ export function drawSnake(context, state, theme, animationMap) {
           ? animationMap.get(`${segment.x},${segment.y}`)
           : null
 
-    let segmentScale = getWaveScale(waveProgress, waveLength, segmentIndex),
+    let segmentScale = getWaveScale(
+        waveProgress,
+        waveLength,
+        waveAmplitude,
+        segmentIndex
+      ),
       segmentAlpha = 1
 
     if (animation !== null && animation !== undefined) {
