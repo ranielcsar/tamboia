@@ -20,11 +20,7 @@ import { updateValues } from './ui.js'
 import { render } from './render.js'
 import { bindScreens, showScreen } from './screens.js'
 import { startTutorial } from './tutorial.js'
-import {
-  bindThemeSelector,
-  bindVolumeSlider,
-  bindOperationSelector,
-} from './settings.js'
+import { bindThemeSelector, bindVolumeSlider } from './settings.js'
 
 function applyThemeVariables(name) {
   setTheme(name)
@@ -142,17 +138,11 @@ async function Game() {
     if (state) {
       state.operation = CONFIG.operation
     }
-    bindOperationSelector(
-      dom.operationSelector,
-      CONFIG.operation,
-      applyOperation
-    )
   }
 
   if (dom.operatorSymbol) {
     dom.operatorSymbol.innerHTML = getOperation().icon
   }
-  bindOperationSelector(dom.operationSelector, CONFIG.operation, applyOperation)
 
   window.addEventListener('game:start', () => {
     if (!state) setupCanvas()
@@ -289,6 +279,7 @@ async function Game() {
   const confirmPlayBtn = document.getElementById('confirm-play-btn')
   const operationChoiceButtons = document.querySelectorAll('.operation-choice')
   let selectedOperation = CONFIG.operation || 'mul'
+  let dialogMode = 'play'
 
   function syncOperationDialogSelection(opName) {
     selectedOperation = opName
@@ -318,6 +309,15 @@ async function Game() {
   document.getElementById('btn-start')?.addEventListener('click', (e) => {
     e.preventDefault()
     e.stopImmediatePropagation()
+    dialogMode = 'play'
+    syncOperationDialogSelection(CONFIG.operation || 'mul')
+    operationDialog?.showModal()
+  })
+
+  document.getElementById('btn-tutorial')?.addEventListener('click', (e) => {
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    dialogMode = 'tutorial'
     syncOperationDialogSelection(CONFIG.operation || 'mul')
     operationDialog?.showModal()
   })
@@ -331,13 +331,17 @@ async function Game() {
     if (state) {
       state.operation = CONFIG.operation
     }
-    bindOperationSelector(
-      dom.operationSelector,
-      CONFIG.operation,
-      applyOperation
-    )
     operationDialog?.close()
     showScreen('game')
+    if (dialogMode === 'tutorial') {
+      if (!state) setupCanvas()
+      resetGame(state, dom, ctx)
+      stopLoop(state)
+      startTutorial(ctx, state, dom, () => {
+        showScreen('menu')
+      })
+      return
+    }
     if (!hasSeenTutorial()) {
       if (!state) setupCanvas()
 
@@ -354,6 +358,39 @@ async function Game() {
       window.dispatchEvent(new CustomEvent('game:start'))
     }
   })
+
+  // confirmPlayBtn?.addEventListener('click', () => {
+  //   setOperation(selectedOperation)
+  //   storeOperation(CONFIG.operation)
+  //   if (dom.operatorSymbol) {
+  //     dom.operatorSymbol.innerHTML = getOperation().icon
+  //   }
+  //   if (state) {
+  //     state.operation = CONFIG.operation
+  //   }
+  //   bindOperationSelector(
+  //     dom.operationSelector,
+  //     CONFIG.operation,
+  //     applyOperation
+  //   )
+  //   operationDialog?.close()
+  //   showScreen('game')
+  //   if (!hasSeenTutorial()) {
+  //     if (!state) setupCanvas()
+
+  //     stopLoop(state)
+  //     resetGame(state, dom, ctx)
+  //     stopLoop(state)
+  //     startTutorial(ctx, state, dom, () => {
+  //       markTutorialSeen()
+  //       resetGame(state, dom, ctx)
+  //       updateValues(state, dom)
+  //       startLoop(ctx, state, dom)
+  //     })
+  //   } else {
+  //     window.dispatchEvent(new CustomEvent('game:start'))
+  //   }
+  // })
 }
 
 Game()
