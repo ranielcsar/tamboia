@@ -107,9 +107,9 @@ export function bindOperationSelector(container, current, onSelect) {
       const op = OPERATIONS[key]
       const btn = document.createElement('button')
       btn.type = 'button'
-      btn.className = 'theme-option'
+      btn.className = 'theme-option operation-option'
       btn.dataset.operation = op.id
-      btn.textContent = `${op.symbol} · ${op.label}`
+      btn.innerHTML = `${op.icon}<span>${op.label}</span>`
 
       btn.addEventListener('click', () => {
         container

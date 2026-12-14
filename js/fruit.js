@@ -129,20 +129,6 @@ function isFarEnoughFromFruits(state, x, y, minDist) {
   return true
 }
 
-function normalizePairForOperation(op, a, b) {
-  if (op === 'sub' || op === 'div') {
-    if (a < b) {
-      const temp = a
-      a = b
-      b = temp
-    }
-    if (op === 'div' && b === 0) {
-      b = a >= 1 ? 1 : 0
-    }
-  }
-  return { a, b }
-}
-
 function pickCandidate(
   state,
   center,

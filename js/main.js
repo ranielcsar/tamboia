@@ -135,7 +135,7 @@ async function Game() {
     setOperation(name)
     storeOperation(CONFIG.operation)
     if (dom.operatorSymbol) {
-      dom.operatorSymbol.textContent = getOperation().symbol
+      dom.operatorSymbol.innerHTML = getOperation().icon
     }
     if (state) {
       state.operation = CONFIG.operation
@@ -148,7 +148,7 @@ async function Game() {
   }
 
   if (dom.operatorSymbol) {
-    dom.operatorSymbol.textContent = getOperation().symbol
+    dom.operatorSymbol.innerHTML = getOperation().icon
   }
   bindOperationSelector(dom.operationSelector, CONFIG.operation, applyOperation)
 
@@ -324,7 +324,7 @@ async function Game() {
     setOperation(selectedOperation)
     storeOperation(CONFIG.operation)
     if (dom.operatorSymbol) {
-      dom.operatorSymbol.textContent = getOperation().symbol
+      dom.operatorSymbol.innerHTML = getOperation().icon
     }
     if (state) {
       state.operation = CONFIG.operation

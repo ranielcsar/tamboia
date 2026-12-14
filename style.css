@@ -323,7 +323,7 @@ button .screen-header {
   all: unset;
   cursor: pointer;
   display: flex;
-  justify-content: space-between;
+  gap: 0.5rem;
   align-items: center;
   padding: 0.6rem 0.8rem;
   border: 3px solid var(--ui-text);
@@ -676,6 +676,28 @@ main {
   display: block;
   width: 75%;
   margin: 2rem auto 0;
+}
+
+.op-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.operation-option .op-icon {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+#calc-operator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#calc-operator .op-icon {
+  width: 1.8rem;
+  height: 1.8rem;
+  stroke-width: 2.8;
 }
 
 /* ===== SCREEN: GAME — GAME OVER ===== */

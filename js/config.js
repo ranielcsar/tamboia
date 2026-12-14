@@ -57,10 +57,30 @@ export const THEMES = {
 }
 
 export const OPERATIONS = {
-  mul: { id: 'mul', symbol: 'x', label: 'Multiplicação' },
-  add: { id: 'add', symbol: '+', label: 'Adição' },
-  sub: { id: 'sub', symbol: '-', label: 'Subtração' },
-  div: { id: 'div', symbol: '/', label: 'Divisão' },
+  mul: {
+    id: 'mul',
+    symbol: 'x',
+    label: 'Multiplicação',
+    icon: `<svg class="op-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 11l10 10M21 11L11 21" /></svg>`,
+  },
+  add: {
+    id: 'add',
+    symbol: '+',
+    label: 'Adição',
+    icon: `<svg class="op-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10v12M10 16h12" /></svg>`,
+  },
+  sub: {
+    id: 'sub',
+    symbol: '-',
+    label: 'Subtração',
+    icon: `<svg class="op-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16h12" /></svg>`,
+  },
+  div: {
+    id: 'div',
+    symbol: '/',
+    label: 'Divisão',
+    icon: `<svg class="op-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16h12" /><circle cx="16" cy="11" r="1.4" fill="currentColor" stroke="none" /><circle cx="16" cy="21" r="1.4" fill="currentColor" stroke="none" /></svg>`,
+  },
 }
 
 export const CONFIG = {
