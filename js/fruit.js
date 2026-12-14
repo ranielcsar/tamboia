@@ -2,6 +2,23 @@ import { CONFIG, getTheme } from './config.js'
 import { getCellIndex } from './snake.js'
 import { playSound, SOUNDS } from './audio.js'
 
+import * as opAdd from './operations/add.js'
+import * as opSub from './operations/sub.js'
+import * as opMul from './operations/mul.js'
+import * as opDiv from './operations/div.js'
+
+const OPS = {
+  add: opAdd,
+  sub: opSub,
+  mul: opMul,
+  div: opDiv,
+}
+
+function getOpModule(state) {
+  const key = state.operation || CONFIG.operation
+  return OPS[key] ?? opMul
+}
+
 const FX = {
   flashDuration: 400,
   shakeDuration: 400,
@@ -215,12 +232,17 @@ function getResultAnchor(state) {
   return state.resultFruit || state.fruit || state.snake[0] || null
 }
 
-function pickCandidateValue(candidates, usedSet, allowLower, targetValue) {
+function pickWrongValue(opKey, candidates, usedSet, targetValue, a, b) {
   const valid = []
+  const allowLower = opKey !== 'add'
+  const keepParity = opKey === 'mul'
+  const parity = targetValue % 2
+
   for (let i = 0; i < candidates.length; i++) {
     const val = candidates[i]
     if (val < 0 || val === targetValue || usedSet.has(val)) continue
     if (!allowLower && val <= targetValue) continue
+    if (keepParity && val % 2 !== parity) continue
     valid.push(val)
   }
 
@@ -228,109 +250,41 @@ function pickCandidateValue(candidates, usedSet, allowLower, targetValue) {
     return valid[Math.floor(Math.random() * valid.length)]
   }
 
-  let fallback = targetValue + 1
+  const step = keepParity ? 2 : 1
+  let fallback = targetValue + step
   while (usedSet.has(fallback) || fallback <= targetValue) {
-    fallback++
+    fallback += step
   }
   return fallback
 }
 
 export function createFruit(state, value, position) {
-  const op = state.operation || CONFIG.operation
-  let newValue = Math.floor(Math.random() * 9) + 1
+  const opKey = state.operation || CONFIG.operation
+  const opMod = getOpModule(state)
+  let newValue
 
-  if (
-    value === undefined &&
-    state.values.a !== null &&
-    state.values.b === null
-  ) {
-    const first = state.values.a
-    switch (op) {
-      case 'sub':
-        newValue = Math.floor(Math.random() * (first + 1))
-        break
-      case 'div': {
-        const maxDivisor = first > 0 ? first : 1
-        newValue = Math.floor(Math.random() * maxDivisor) + 1
-        break
-      }
-      default:
-        break
-    }
-  }
-
-  if (value !== undefined) {
-    const pair = normalizePairForOperation(op, state.values.a, state.values.b)
+  if (value === undefined) {
+    const isSecond = state.values.a !== null && state.values.b === null
+    newValue = opMod.getNormalValue(state, isSecond)
+  } else {
+    const pair = opMod.normalizePair(state.values.a, state.values.b)
     const a = pair.a
     const b = pair.b
 
-    const used = new Set()
-    const extras = state.extraNormalFruits
-    for (let i = 0; i < extras.length; i++) {
-      used.add(extras[i].value)
-    }
-    const fruit = state.fruit
-    if (fruit) used.add(fruit.value)
+    if (opKey === 'mul' && a === 1 && b === 1) return null
+    if (opKey === 'mul' && (a === 0 || a === 1 || b === 0 || b === 1)) {
+      newValue = a === 0 || b === 0 ? 0 : 1
+    } else {
+      const used = new Set()
+      const extras = state.extraNormalFruits
+      for (let i = 0; i < extras.length; i++) {
+        used.add(extras[i].value)
+      }
+      const fruit = state.fruit
+      if (fruit) used.add(fruit.value)
 
-    switch (op) {
-      case 'add': {
-        const candidates = [
-          value + 1,
-          value + 2,
-          value - 1,
-          a + b + 2,
-          a + b + 5,
-        ]
-        newValue = pickCandidateValue(candidates, used, false, value)
-        break
-      }
-      case 'sub': {
-        const candidates = [value - 2, value - 1, value + 1, value + 2]
-        newValue = pickCandidateValue(candidates, used, true, value)
-        break
-      }
-      case 'div': {
-        const candidates = [
-          value - 1,
-          value + 1,
-          value + 2,
-          a > 0 && b > 0 ? Math.floor(a / (b + 1)) : value + 1,
-          b > 1 ? Math.floor(a / (b - 1)) : value + 2,
-        ]
-        newValue = pickCandidateValue(candidates, used, true, value)
-        break
-      }
-      default: {
-        if (a === 1 && b === 1) return null
-        if (a === 0 || a === 1 || b === 0 || b === 1) {
-          newValue = a === 0 || b === 0 ? 0 : 1
-        } else {
-          const rawCandidates = [
-            a * (b - 1),
-            a * (b + 1),
-            (a - 1) * b,
-            (a + 1) * b,
-            value - 2,
-            value + 2,
-          ]
-          const valid = []
-          const parity = value % 2
-          for (let i = 0; i < rawCandidates.length; i++) {
-            const c = rawCandidates[i]
-            if (c >= 0 && c !== value && c % 2 === parity && !used.has(c)) {
-              valid.push(c)
-            }
-          }
-          if (valid.length > 0) {
-            newValue = valid[Math.floor(Math.random() * valid.length)]
-          } else {
-            let fallback = value + 2
-            while (used.has(fallback) || fallback === value) fallback += 2
-            newValue = fallback
-          }
-        }
-        break
-      }
+      const candidates = opMod.getWrongCandidates(a, b, value)
+      newValue = pickWrongValue(opKey, candidates, used, value, a, b)
     }
   }
 
@@ -343,16 +297,12 @@ export function createResultFruit(state, a, b) {
   const pos = getEmptyPosition(state)
   if (!pos) return null
 
-  const op = state.operation || CONFIG.operation
-  const pair = normalizePairForOperation(op, a, b)
+  const opMod = getOpModule(state)
+  const pair = opMod.normalizePair(a, b)
   state.values.a = pair.a
   state.values.b = pair.b
 
-  let result = pair.a * pair.b
-  if (op === 'add') result = pair.a + pair.b
-  else if (op === 'sub') result = pair.a - pair.b
-  else if (op === 'div') result = pair.b !== 0 ? Math.floor(pair.a / pair.b) : 0
-
+  const result = opMod.computeResult(pair.a, pair.b)
   return { x: pos.x, y: pos.y, value: result }
 }
 
