@@ -56,30 +56,19 @@ export const THEMES = {
   },
 }
 
+export const OPERATIONS = {
+  mul: { id: 'mul', symbol: 'x', label: 'Multiplicação' },
+  add: { id: 'add', symbol: '+', label: 'Adição' },
+  sub: { id: 'sub', symbol: '-', label: 'Subtração' },
+  div: { id: 'div', symbol: '/', label: 'Divisão' },
+}
+
 export const CONFIG = {
   initialSnake: [
     { x: 3, y: 1 },
     { x: 2, y: 1 },
     { x: 1, y: 1 },
   ],
-  // initialSnake: [
-  //   { x: 15, y: 7 },
-  //   { x: 14, y: 7 },
-  //   { x: 13, y: 7 },
-  //   { x: 12, y: 7 },
-  //   { x: 11, y: 7 },
-  //   { x: 10, y: 7 },
-  //   { x: 9, y: 7 },
-  //   { x: 8, y: 7 },
-  //   { x: 7, y: 7 },
-  //   { x: 6, y: 7 },
-  //   { x: 5, y: 7 },
-  //   { x: 4, y: 7 },
-  //   { x: 3, y: 7 },
-  //   { x: 2, y: 7 },
-  //   { x: 1, y: 7 },
-  //   { x: 0, y: 7 },
-  // ],
   initialDirection: { x: 1, y: 0 },
   initialSpeed: 200, // ms
   minSpeed: 100,
@@ -87,9 +76,37 @@ export const CONFIG = {
   levelScoreStep: 10,
   maxFruits: 6,
   theme: 'classic',
+  operation: 'mul',
 }
 
+/* OPERAÇÃO */
+const OPERATION_STORAGE_KEY = 'tamboia:operation'
+
+export function getOperation() {
+  return OPERATIONS[CONFIG.operation] ?? OPERATIONS.mul
+}
+
+export function setOperation(name) {
+  if (OPERATIONS[name]) CONFIG.operation = name
+}
+
+export function loadStoredOperation() {
+  try {
+    return localStorage.getItem(OPERATION_STORAGE_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function storeOperation(name) {
+  try {
+    localStorage.setItem(OPERATION_STORAGE_KEY, name)
+  } catch {}
+}
+
+/* TEMAS */
 const THEME_STORAGE_KEY = 'tamboia:theme'
+
 export function getTheme() {
   return THEMES[CONFIG.theme] ?? THEMES.classic
 }
@@ -112,6 +129,7 @@ export function storeTheme(name) {
   } catch {}
 }
 
+/* LAYOUT E ORIENTAÇÃO */
 export function getLayoutAxis() {
   const portrait =
     typeof window !== 'undefined' &&
