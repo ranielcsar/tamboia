@@ -32,17 +32,6 @@ export const THEMES = {
     surface: '#fffbeb',
     surfaceText: '#451a03',
   },
-  contrast: {
-    head: '#00ff00',
-    body: '#008000',
-    fruit: '#ff0000',
-    text: '#ffffff',
-    uiText: '#ffffff',
-    stroke: '#ffffff',
-    background: '#000000',
-    surface: '#595962',
-    surfaceText: '#ffffff',
-  },
   retro: {
     head: '#0f380f',
     body: '#54670d',
