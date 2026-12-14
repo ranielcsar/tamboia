@@ -10,6 +10,8 @@ import {
   setOperation,
   loadStoredOperation,
   storeOperation,
+  hasSeenTutorial,
+  markTutorialSeen,
 } from './config.js'
 import { createState } from './state.js'
 import { bindControls } from './controls.js'
@@ -336,7 +338,21 @@ async function Game() {
     )
     operationDialog?.close()
     showScreen('game')
-    window.dispatchEvent(new CustomEvent('game:start'))
+    if (!hasSeenTutorial()) {
+      if (!state) setupCanvas()
+
+      stopLoop(state)
+      resetGame(state, dom, ctx)
+      stopLoop(state)
+      startTutorial(ctx, state, dom, () => {
+        markTutorialSeen()
+        resetGame(state, dom, ctx)
+        updateValues(state, dom)
+        startLoop(ctx, state, dom)
+      })
+    } else {
+      window.dispatchEvent(new CustomEvent('game:start'))
+    }
   })
 }
 

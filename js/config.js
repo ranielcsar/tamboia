@@ -60,7 +60,7 @@ export const OPERATIONS = {
   },
   div: {
     id: 'div',
-    symbol: '/',
+    symbol: '÷',
     label: 'Divisão',
     icon: `<svg class="op-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16h12" /><circle cx="16" cy="11" r="1.4" fill="currentColor" stroke="none" /><circle cx="16" cy="21" r="1.4" fill="currentColor" stroke="none" /></svg>`,
   },
@@ -113,6 +113,15 @@ export function storeOperation(name) {
   } catch {}
 }
 
+export function getOperationSymbol() {
+  return (OPERATIONS[CONFIG.operation] ?? OPERATIONS.mul).symbol
+}
+
+export function getOperationExpression(a, b, result) {
+  const sym = getOperationSymbol()
+  return `${a} ${sym} ${b} = ${result}`
+}
+
 /* TEMAS */
 const THEME_STORAGE_KEY = 'tamboia:theme'
 
@@ -160,4 +169,32 @@ export function onOrientationChange(callback) {
   return function () {
     mql.removeEventListener?.('change', handler)
   }
+}
+
+/* TUTORIAL */
+export const TUTORIAL_SCENARIO = {
+  mul: { a: 3, b: 4, correct: 12, wrong: 14 },
+  add: { a: 3, b: 4, correct: 7, wrong: 9 },
+  div: { a: 12, b: 3, correct: 4, wrong: 5 },
+  sub: { a: 9, b: 4, correct: 5, wrong: 6 },
+}
+
+export function getTutorialScenario() {
+  return TUTORIAL_SCENARIO[CONFIG.operation] ?? TUTORIAL_SCENARIO.mul
+}
+
+const TUTORIAL_SEEN_KEY = 'tamboia:tutorialSeen'
+
+export function hasSeenTutorial() {
+  try {
+    return localStorage.getItem(TUTORIAL_SEEN_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+export function markTutorialSeen() {
+  try {
+    localStorage.setItem(TUTORIAL_SEEN_KEY, '1')
+  } catch {}
 }

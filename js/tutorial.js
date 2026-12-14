@@ -1,6 +1,11 @@
-import { getTheme, getLayoutAxis } from './config.js'
 import { stopLoop } from './game.js'
 import { updateValues, updateHUD } from './ui.js'
+import {
+  getTheme,
+  getLayoutAxis,
+  getTutorialScenario,
+  getOperationExpression,
+} from './config.js'
 
 const LAYOUT = {
   overlayAlpha: 0.65,
@@ -400,8 +405,6 @@ function addCanvasListener(canvas, handler) {
 function createAnswerStep({
   id,
   outcome,
-  fruitValue,
-  popupText,
   popupHint,
   doneTexts,
   accent = null,
@@ -415,13 +418,14 @@ function createAnswerStep({
       const base = cloneSnake(shared.snake ?? buildEndSnake(state))
       const head = base[0]
 
+      this.scenario = getTutorialScenario()
       this.t = 0
       this.phase = 'show-fruits'
       this.snake = grow ? base : [...base, getExtendedTail(base)]
       this.fruit = {
         x: buildAnswerFruitOffset(head, state).x,
         y: buildAnswerFruitOffset(head, state).y,
-        value: fruitValue,
+        value: grow ? this.scenario.correct : this.scenario.wrong,
       }
       this.cell = null
       this.eaten = false
@@ -433,7 +437,7 @@ function createAnswerStep({
       this.dom = dom
       this.state = state
 
-      state.values = { a: 3, b: 4 }
+      state.values = { a: this.scenario.a, b: this.scenario.b }
       state.displayedA = undefined
       state.displayedB = undefined
       state.displayedScore = undefined
@@ -522,7 +526,14 @@ function createAnswerStep({
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
         ctx.fillStyle = theme.text
-        drawPulseRing(ctx, cx, cy, pixel, this.t, theme, [popupText, popupHint])
+        drawPulseRing(ctx, cx, cy, pixel, this.t, theme, [
+          getOperationExpression(
+            this.scenario.a,
+            this.scenario.b,
+            this.scenario.correct
+          ),
+          popupHint,
+        ])
         ctx.restore()
       }
 
@@ -613,13 +624,14 @@ export const tutorialSteps = [
     snake: null,
     fruits: null,
     setup(dom, state) {
+      const scenario = getTutorialScenario()
       const positions = buildFruitPositions(state)
       this.t = 0
       this.phase = 'show-first'
       this.snake = buildInitialSnake(state)
       this.fruits = [
-        { x: positions[0].x, y: positions[0].y, value: 3 },
-        { x: positions[1].x, y: positions[1].y, value: 4 },
+        { x: positions[0].x, y: positions[0].y, value: scenario.a },
+        { x: positions[1].x, y: positions[1].y, value: scenario.b },
       ]
       this.moveT = 0
       this.moveDuration = SCENARIO.moveDuration
@@ -749,8 +761,6 @@ export const tutorialSteps = [
   createAnswerStep({
     id: 'correct-answer',
     outcome: 'grow',
-    fruitValue: 12,
-    popupText: '3 x 4 = 12',
     popupHint: 'Escolha a fruta correta!',
     doneTexts: ['Você acertou!', 'A cobra cresce e você ganha pontos!'],
     accent: 'correct',
@@ -758,8 +768,6 @@ export const tutorialSteps = [
   createAnswerStep({
     id: 'wrong-answer',
     outcome: 'shrink',
-    fruitValue: 14,
-    popupText: '3 x 4 = 12',
     popupHint: 'Cuidado com a fruta errada!',
     doneTexts: ['Você errou!', 'A cobra diminui e você perde pontos!'],
     accent: 'wrong',
