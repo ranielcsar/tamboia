@@ -1,17 +1,11 @@
-import {
-  THEMES,
-  OPERATIONS,
-  CONFIG,
-  setOperation,
-  storeOperation,
-} from './config.js'
+import { THEMES, OPERATIONS } from './config.js'
 import { getVolume, setVolume, playSound, SOUNDS } from './audio.js'
 
 const LABELS = {
   classic: 'Clássico',
+  manjericao: 'Manjericão',
   autumn: 'Outono',
   contrast: 'Contraste',
-  monochrome: 'Monocromático',
   retro: 'Retrô',
 }
 
