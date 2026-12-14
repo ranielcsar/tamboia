@@ -229,10 +229,18 @@ button .screen-header {
   }
 }
 
-.menu-btn:hover::after {
-  content: '🐍';
+.menu-btn:hover::before {
+  content: '';
   position: absolute;
-  right: 1.2rem;
+  left: 3.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0.7rem;
+  height: 0.7rem;
+  box-shadow:
+    -1.4rem 0 0 0 var(--head),
+    -2.1rem 0 0 0 var(--body),
+    -2.8rem 0 0 0 var(--body);
 }
 
 /* ===== SCREEN: SETTINGS ===== */
@@ -576,23 +584,89 @@ main {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.operation-dialog {
+  margin: auto;
+  padding: 1.4rem 1.6rem;
+  border: 3px solid var(--ui-text);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--surface-text);
+  box-shadow: var(--shadow);
+  width: 90%;
+  max-width: 20rem;
+  overflow: hidden;
+}
+
+.operation-dialog::backdrop {
+  background: color-mix(in srgb, #16161d 55%, transparent);
+}
+
+.operation-dialog-title {
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.6ch;
+  margin-bottom: 1.1rem;
+}
+
+.operation-dialog-choices {
+  display: flex;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-bottom: 1.4rem;
+}
+
+.operation-choice {
+  all: unset;
+  cursor: pointer;
+  border: 3px solid var(--ui-text);
+  background: var(--surface);
+  color: var(--surface-text);
+  border-radius: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.2em;
+  box-shadow: var(--shadow);
+}
+
+.operation-choice svg {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: block;
+}
+
+.operation-choice.selected {
+  border-color: var(--text);
+  color: var(--text);
+  background-color: var(--fruit);
+}
+
+.operation-dialog .menu-btn {
+  display: block;
+  width: 75%;
+  margin: 2rem auto 0;
+}
+
 /* ===== SCREEN: GAME — GAME OVER ===== */
 .game-over {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, #16161d 70%, var(--bg));
+  background: color-mix(in srgb, #16161d 50%, var(--bg));
   color: snow;
   border-radius: 5px;
-  display: flex;
   width: 90%;
   max-width: 20rem;
   height: 18rem;
   margin: auto;
   padding: 20px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
+  display: grid;
+  grid-template-areas:
+    'title'
+    'score'
+    'buttons';
+  grid-template-rows: 0.5fr 0.5fr 1fr;
+  text-align: center;
   z-index: 10;
 }
 
@@ -613,10 +687,8 @@ main {
 
 .restart-btn {
   all: unset;
-  padding: 0.6rem 1.5rem;
   background: var(--fruit);
   color: var(--ui-text);
-  border-radius: 200px;
   font-size: 1.6ch;
   cursor: pointer;
   box-shadow: var(--shadow);
