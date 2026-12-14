@@ -5,7 +5,6 @@ const LABELS = {
   classic: 'Clássico',
   manjericao: 'Manjericão',
   autumn: 'Outono',
-  contrast: 'Contraste',
   retro: 'Retrô',
 }
 
