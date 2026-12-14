@@ -38,16 +38,6 @@ export function showScreen(name) {
 export function bindScreens() {
   updateTutorialButtonVisibility()
 
-  document.getElementById('btn-start')?.addEventListener('click', () => {
-    showScreen('game')
-    if (!hasSeenTutorial()) {
-      markTutorialSeen()
-      window.dispatchEvent(new CustomEvent('game:tutorial'))
-    } else {
-      window.dispatchEvent(new CustomEvent('game:start'))
-    }
-  })
-
   document.getElementById('btn-settings')?.addEventListener('click', () => {
     showScreen('settings')
   })
