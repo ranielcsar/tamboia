@@ -214,7 +214,7 @@ function drawPulseRing(ctx, cx, cy, pixel, t, theme, text = null, alpha = 1) {
 
   ctx.save()
   ctx.globalAlpha = alpha
-  ctx.strokeStyle = theme.stroke
+  ctx.strokeStyle = theme.text
   ctx.lineWidth = Math.max(
     LAYOUT.ringLineWidthMin,
     pixel * LAYOUT.ringLineWidthMultiplier
@@ -230,7 +230,7 @@ function drawPulseRing(ctx, cx, cy, pixel, t, theme, text = null, alpha = 1) {
     setFont(ctx, getBaseFontPx(pixel))
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillStyle = theme.stroke
+    ctx.fillStyle = theme.text
     const lineHeight = getBaseFontPx(pixel) * LAYOUT.textYOffsetMultiplier
     const startY = cy + pixel * LAYOUT.textYOffsetMultiplier
     lines.forEach((line, i) => {
@@ -240,39 +240,99 @@ function drawPulseRing(ctx, cx, cy, pixel, t, theme, text = null, alpha = 1) {
   }
 }
 
-function drawTexts(ctx, w, h, pixel, texts, theme) {
+function measureTextBoxes(ctx, pixel, texts) {
+  const padding = 8
+  const lineHeight = getBaseFontPx(pixel) * LAYOUT.textYOffsetMultiplier
+  const boxes = []
+
+  for (let i = 0; i < texts.length; i++) {
+    const line = texts[i]
+    const textWidth = ctx.measureText(line).width
+    boxes.push({
+      text: line,
+      width: textWidth + padding * 3,
+      height: lineHeight + padding * 2,
+      lineHeight: lineHeight,
+    })
+  }
+
+  return boxes
+}
+
+function layoutTextBoxes(boxes, w, h, pixel) {
+  const gap = 8
+  let totalHeight = 0
+
+  for (let i = 0; i < boxes.length; i++) {
+    totalHeight += boxes[i].height
+    if (i > 0) totalHeight += gap
+  }
+
+  const baseY = h - pixel * 2 - totalHeight
+  let cursorY = baseY
+
+  for (let i = 0; i < boxes.length; i++) {
+    const box = boxes[i]
+    box.x = (w - box.width) / 2
+    box.y = cursorY
+    cursorY += box.height + gap
+  }
+
+  return boxes
+}
+
+function getBoxColors(theme, accent) {
+  const colors = {
+    correct: {
+      fill: theme.head,
+      stroke: theme.stroke,
+      text: theme.stroke,
+    },
+    wrong: {
+      fill: theme.fruit,
+      stroke: theme.text,
+      text: theme.text,
+    },
+    default: {
+      fill: theme.surface,
+      stroke: theme.uiText,
+      text: theme.uiText,
+    },
+  }
+  return colors[accent ? accent : 'default']
+}
+
+function drawTextBox(ctx, box, theme, accent) {
+  const colors = getBoxColors(theme, accent)
+
+  ctx.fillStyle = colors.fill
+  ctx.strokeStyle = colors.stroke
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.rect(box.x, box.y, box.width, box.height)
+  ctx.fill()
+  ctx.stroke()
+
+  ctx.fillStyle = colors.text
+  ctx.fillText(box.text, box.x + box.width / 2, box.y + box.height / 2)
+}
+
+function drawTexts(ctx, w, h, pixel, texts, theme, accent = null) {
+  if (!texts || texts.length === 0) return
+
   ctx.save()
   setFont(ctx, getBaseFontPx(pixel))
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillStyle = theme.text
 
-  const padding = 8
-  const lineHeight = getBaseFontPx(pixel) * LAYOUT.textYOffsetMultiplier
+  const boxes = measureTextBoxes(ctx, pixel, texts)
+  layoutTextBoxes(boxes, w, h, pixel)
 
-  const maxWidth = texts.reduce(function (max, line) {
-    return Math.max(max, ctx.measureText(line).width)
-  }, 0)
+  for (let i = 0; i < boxes.length; i++) {
+    const boxAccent = i === 0 ? accent : null
+    drawTextBox(ctx, boxes[i], theme, boxAccent)
+  }
 
-  const boxWidth = maxWidth + padding * 3
-  const boxHeight = lineHeight * texts.length + padding * 2
-  const boxX = (w - boxWidth) / 2
-  const boxY = h - pixel * 2 - boxHeight + lineHeight / 2 - padding
-
-  ctx.fillStyle = theme.body
-  ctx.strokeStyle = theme.stroke
-  ctx.lineWidth = 2
-  ctx.beginPath()
-  ctx.rect(boxX, boxY, boxWidth, boxHeight)
-  ctx.fill()
-  ctx.stroke()
-
-  ctx.fillStyle = theme.text
-  const centerY = boxY + boxHeight / 2
-  const startY = centerY - ((texts.length - 1) * lineHeight) / 2
-  texts.forEach((line, index) => {
-    ctx.fillText(line, w / 2, startY + index * lineHeight)
-  })
   ctx.restore()
 }
 
@@ -344,6 +404,7 @@ function createAnswerStep({
   popupText,
   popupHint,
   doneTexts,
+  accent = null,
 }) {
   const grow = outcome === 'grow'
 
@@ -484,13 +545,13 @@ function createAnswerStep({
         )
       }
 
-      const texts = ['Acerte a multiplicação!']
+      const texts = []
       if (this.eaten) {
         texts[0] = doneTexts[0]
         texts.push(doneTexts[1])
         if (this.phase === 'show-done') texts.push('Clique para continuar')
       }
-      drawTexts(ctx, w, h, pixel, texts, theme)
+      drawTexts(ctx, w, h, pixel, texts, theme, accent)
     },
     bindNext(canvas, finish) {
       const self = this
@@ -692,6 +753,7 @@ export const tutorialSteps = [
     popupText: '3 x 4 = 12',
     popupHint: 'Escolha a fruta correta!',
     doneTexts: ['Você acertou!', 'A cobra cresce e você ganha pontos!'],
+    accent: 'correct',
   }),
   createAnswerStep({
     id: 'wrong-answer',
@@ -700,6 +762,7 @@ export const tutorialSteps = [
     popupText: '3 x 4 = 12',
     popupHint: 'Cuidado com a fruta errada!',
     doneTexts: ['Você errou!', 'A cobra diminui e você perde pontos!'],
+    accent: 'wrong',
   }),
 ]
 
