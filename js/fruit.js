@@ -259,7 +259,14 @@ export function createFruit(state, value, position) {
 export function createResultFruit(state, a, b) {
   const pos = getEmptyPosition(state)
   if (!pos) return null
-  return { x: pos.x, y: pos.y, value: a * b }
+
+  const op = state.operation || CONFIG.operation
+  let result = a * b
+  if (op === 'add') result = a + b
+  else if (op === 'sub') result = a - b
+  else if (op === 'div') result = b !== 0 ? Math.floor(a / b) : 0
+
+  return { x: pos.x, y: pos.y, value: result }
 }
 
 export function updateExtraFruits(state) {
