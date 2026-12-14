@@ -1,10 +1,15 @@
 import {
+  CONFIG,
   getTheme,
   THEMES,
   setTheme,
   loadStoredTheme,
   storeTheme,
-  CONFIG,
+  OPERATIONS,
+  getOperation,
+  setOperation,
+  loadStoredOperation,
+  storeOperation,
 } from './config.js'
 import { createState } from './state.js'
 import { bindControls } from './controls.js'
@@ -13,8 +18,11 @@ import { updateValues } from './ui.js'
 import { render } from './render.js'
 import { bindScreens, showScreen } from './screens.js'
 import { startTutorial } from './tutorial.js'
-import { bindThemeSelector } from './settings.js'
-import { bindVolumeSlider } from './settings.js'
+import {
+  bindThemeSelector,
+  bindVolumeSlider,
+  bindOperationSelector,
+} from './settings.js'
 
 function applyThemeVariables(name) {
   setTheme(name)
@@ -35,6 +43,10 @@ function applyThemeVariables(name) {
 const initialStoredTheme = loadStoredTheme()
 if (initialStoredTheme && THEMES[initialStoredTheme]) {
   applyThemeVariables(initialStoredTheme)
+}
+const initialStoredOperation = loadStoredOperation()
+if (initialStoredOperation && OPERATIONS[initialStoredOperation]) {
+  setOperation(initialStoredOperation)
 }
 
 async function waitForFonts() {
@@ -63,6 +75,8 @@ async function Game() {
     rightNumber: document.querySelector('.right-number'),
     controlButtons: document.querySelectorAll('.ctrl-btn[data-direction]'),
     themeSelector: document.getElementById('theme-selector'),
+    operationSelector: document.getElementById('operation-selector'),
+    operatorSymbol: document.getElementById('calc-operator'),
   }
 
   let state = null
@@ -116,6 +130,27 @@ async function Game() {
 
     return state
   }
+
+  function applyOperation(name) {
+    setOperation(name)
+    storeOperation(CONFIG.operation)
+    if (dom.operatorSymbol) {
+      dom.operatorSymbol.textContent = getOperation().symbol
+    }
+    if (state) {
+      state.operation = CONFIG.operation
+    }
+    bindOperationSelector(
+      dom.operationSelector,
+      CONFIG.operation,
+      applyOperation
+    )
+  }
+
+  if (dom.operatorSymbol) {
+    dom.operatorSymbol.textContent = getOperation().symbol
+  }
+  bindOperationSelector(dom.operationSelector, CONFIG.operation, applyOperation)
 
   window.addEventListener('game:start', () => {
     if (!state) setupCanvas()
@@ -247,6 +282,50 @@ async function Game() {
     document.getElementById('volume-slider'),
     document.getElementById('volume-value')
   )
+
+  const operationDialog = document.getElementById('operation-dialog')
+  const confirmPlayBtn = document.getElementById('confirm-play-btn')
+  const operationChoiceButtons = document.querySelectorAll('.operation-choice')
+  let selectedOperation = CONFIG.operation || 'mul'
+
+  function syncOperationDialogSelection(opName) {
+    selectedOperation = opName
+    operationChoiceButtons.forEach((btn) => {
+      btn.classList.toggle('selected', btn.dataset.operation === opName)
+    })
+  }
+
+  operationChoiceButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      syncOperationDialogSelection(btn.dataset.operation)
+    })
+  })
+
+  document.getElementById('btn-start')?.addEventListener('click', (e) => {
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    syncOperationDialogSelection(CONFIG.operation || 'mul')
+    operationDialog?.showModal()
+  })
+
+  confirmPlayBtn?.addEventListener('click', () => {
+    setOperation(selectedOperation)
+    storeOperation(CONFIG.operation)
+    if (dom.operatorSymbol) {
+      dom.operatorSymbol.textContent = getOperation().symbol
+    }
+    if (state) {
+      state.operation = CONFIG.operation
+    }
+    bindOperationSelector(
+      dom.operationSelector,
+      CONFIG.operation,
+      applyOperation
+    )
+    operationDialog?.close()
+    showScreen('game')
+    window.dispatchEvent(new CustomEvent('game:start'))
+  })
 }
 
 Game()
