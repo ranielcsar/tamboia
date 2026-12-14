@@ -295,6 +295,18 @@ async function Game() {
     })
   }
 
+  const closeOperationDialog = document.getElementById('close-operation-dialog')
+
+  closeOperationDialog.addEventListener('click', () => {
+    operationDialog.close()
+  })
+
+  operationDialog.addEventListener('click', (e) => {
+    if (e.target === operationDialog) {
+      operationDialog.close()
+    }
+  })
+
   operationChoiceButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       syncOperationDialogSelection(btn.dataset.operation)
