@@ -10,6 +10,7 @@ export function createState(cols, rows) {
     direction: { ...CONFIG.initialDirection },
     queuedDirection: null,
 
+    operation: CONFIG.operation,
     fruit: null,
     resultFruit: null,
     extraNormalFruits: [],
@@ -40,6 +41,7 @@ export function resetState(state) {
   state.snake = CONFIG.initialSnake.map((s) => ({ ...s }))
   state.direction = { ...CONFIG.initialDirection }
   state.queuedDirection = null
+  state.operation = CONFIG.operation
   state.fruit = null
   state.resultFruit = null
   state.extraNormalFruits = []
