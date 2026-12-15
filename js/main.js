@@ -1,3 +1,4 @@
+// main.js
 import {
   CONFIG,
   getTheme,
@@ -129,17 +130,6 @@ async function Game() {
     return state
   }
 
-  function applyOperation(name) {
-    setOperation(name)
-    storeOperation(CONFIG.operation)
-    if (dom.operatorSymbol) {
-      dom.operatorSymbol.innerHTML = getOperation().icon
-    }
-    if (state) {
-      state.operation = CONFIG.operation
-    }
-  }
-
   if (dom.operatorSymbol) {
     dom.operatorSymbol.innerHTML = getOperation().icon
   }
@@ -149,22 +139,6 @@ async function Game() {
     resetGame(state, dom, ctx)
     updateValues(state, dom)
     startLoop(ctx, state, dom)
-  })
-
-  window.addEventListener('game:tutorial', (e) => {
-    if (!state) setupCanvas()
-
-    resetGame(state, dom, ctx)
-    stopLoop(state)
-    startTutorial(ctx, state, dom, () => {
-      if (e.detail?.fromMenu) {
-        showScreen('menu')
-      } else {
-        resetGame(state, dom, ctx)
-        updateValues(state, dom)
-        startLoop(ctx, state, dom)
-      }
-    })
   })
 
   function applyThemeToCanvas() {
@@ -358,39 +332,6 @@ async function Game() {
       window.dispatchEvent(new CustomEvent('game:start'))
     }
   })
-
-  // confirmPlayBtn?.addEventListener('click', () => {
-  //   setOperation(selectedOperation)
-  //   storeOperation(CONFIG.operation)
-  //   if (dom.operatorSymbol) {
-  //     dom.operatorSymbol.innerHTML = getOperation().icon
-  //   }
-  //   if (state) {
-  //     state.operation = CONFIG.operation
-  //   }
-  //   bindOperationSelector(
-  //     dom.operationSelector,
-  //     CONFIG.operation,
-  //     applyOperation
-  //   )
-  //   operationDialog?.close()
-  //   showScreen('game')
-  //   if (!hasSeenTutorial()) {
-  //     if (!state) setupCanvas()
-
-  //     stopLoop(state)
-  //     resetGame(state, dom, ctx)
-  //     stopLoop(state)
-  //     startTutorial(ctx, state, dom, () => {
-  //       markTutorialSeen()
-  //       resetGame(state, dom, ctx)
-  //       updateValues(state, dom)
-  //       startLoop(ctx, state, dom)
-  //     })
-  //   } else {
-  //     window.dispatchEvent(new CustomEvent('game:start'))
-  //   }
-  // })
 }
 
 Game()

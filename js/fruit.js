@@ -1,3 +1,4 @@
+// fruit.js
 import { CONFIG, getTheme } from './config.js'
 import { getCellIndex } from './snake.js'
 import { playSound, SOUNDS } from './audio.js'
@@ -109,6 +110,17 @@ function isOccupied(state, x, y) {
   return false
 }
 
+function countOccupiedCells(state) {
+  const total = state.cols * state.rows
+  let occupied = 0
+  for (let i = 0; i < total; i++) {
+    const x = i % state.cols
+    const y = Math.floor(i / state.cols)
+    if (isOccupied(state, x, y)) occupied++
+  }
+  return occupied
+}
+
 function getManhattanDist(ax, ay, bx, by) {
   const dx = ax - bx
   const dy = ay - by
@@ -188,11 +200,7 @@ export function getEmptyPosition(state) {
   const cols = state.cols
   const rows = state.rows
   const total = cols * rows
-  const occupied =
-    state.snake.length +
-    state.extraNormalFruits.length +
-    (state.fruit ? 1 : 0) +
-    (state.resultFruit ? 1 : 0)
+  const occupied = countOccupiedCells(state)
 
   if (occupied >= total) return null
 
@@ -218,7 +226,7 @@ function getResultAnchor(state) {
   return state.resultFruit || state.fruit || state.snake[0] || null
 }
 
-function pickWrongValue(opKey, candidates, usedSet, targetValue, a, b) {
+function pickWrongValue(opKey, candidates, usedSet, targetValue) {
   const valid = []
   const allowLower = opKey !== 'add'
   const keepParity = opKey === 'mul'
@@ -238,7 +246,7 @@ function pickWrongValue(opKey, candidates, usedSet, targetValue, a, b) {
 
   const step = keepParity ? 2 : 1
   let fallback = targetValue + step
-  while (usedSet.has(fallback) || fallback <= targetValue) {
+  while (usedSet.has(fallback) || fallback === targetValue) {
     fallback += step
   }
   return fallback
@@ -257,20 +265,25 @@ export function createFruit(state, value, position) {
     const a = pair.a
     const b = pair.b
 
-    if (opKey === 'mul' && a === 1 && b === 1) return null
-    if (opKey === 'mul' && (a === 0 || a === 1 || b === 0 || b === 1)) {
-      newValue = a === 0 || b === 0 ? 0 : 1
-    } else {
-      const used = new Set()
-      const extras = state.extraNormalFruits
-      for (let i = 0; i < extras.length; i++) {
-        used.add(extras[i].value)
-      }
-      const fruit = state.fruit
-      if (fruit) used.add(fruit.value)
+    const used = new Set([value])
+    const extras = state.extraNormalFruits
+    for (let i = 0; i < extras.length; i++) {
+      used.add(extras[i].value)
+    }
+    const fruit = state.fruit
+    if (fruit) used.add(fruit.value)
 
+    if (opKey === 'mul' && (a === 0 || a === 1 || b === 0 || b === 1)) {
+      const special = a === 0 || b === 0 ? 0 : 1
+      if (special !== value && !used.has(special)) {
+        newValue = special
+      } else {
+        const candidates = opMod.getWrongCandidates(a, b, value)
+        newValue = pickWrongValue(opKey, candidates, used, value)
+      }
+    } else {
       const candidates = opMod.getWrongCandidates(a, b, value)
-      newValue = pickWrongValue(opKey, candidates, used, value, a, b)
+      newValue = pickWrongValue(opKey, candidates, used, value)
     }
   }
 
@@ -293,12 +306,13 @@ export function createResultFruit(state, a, b) {
 }
 
 export function updateExtraFruits(state) {
+  const opKey = state.operation || CONFIG.operation
   const values = state.values
   const a = values.a
   const b = values.b
   const extras = state.extraNormalFruits
 
-  if (a === null || b === null || a === 1 || b === 1) {
+  if (a === null || b === null || (opKey === 'mul' && (a === 1 || b === 1))) {
     extras.length = 0
     return
   }
@@ -363,13 +377,14 @@ function handleNormalFruitEaten(state, eaten, fruitColor, isExtra) {
   spawnParticles(state, eaten, fruitColor)
 
   const values = state.values
-  const isWrong = !!(values.a && values.b && state.resultFruit)
+  const isWrong =
+    values.a !== null && values.b !== null && Boolean(state.resultFruit)
   playSound(isWrong ? SOUNDS.wrong : SOUNDS.eat)
 
-  if (!values.a) {
+  if (values.a === null) {
     values.a = eatenVal
     if (!isExtra) state.fruit = createFruit(state)
-  } else if (!values.b) {
+  } else if (values.b === null) {
     values.b = eatenVal
   } else if (isWrong) {
     resetValuesAndFruits(state)

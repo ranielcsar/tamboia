@@ -36,22 +36,3 @@ export function createState(cols, rows) {
     shakeT: 0,
   }
 }
-
-export function resetState(state) {
-  state.snake = CONFIG.initialSnake.map((s) => ({ ...s }))
-  state.direction = { ...CONFIG.initialDirection }
-  state.queuedDirection = null
-  state.operation = CONFIG.operation
-  state.fruit = null
-  state.resultFruit = null
-  state.extraNormalFruits = []
-  state.values = { a: null, b: null }
-  state.currentSpeed = CONFIG.initialSpeed
-  state.displayedScore = -1
-  state.displayedLevel = -1
-  state.occupancy.fill(0)
-  state.animations = []
-  state.effects = []
-  state.growWave = null
-  state.shakeT = 0
-}

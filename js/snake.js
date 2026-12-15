@@ -1,22 +1,19 @@
+// snake.js
 import { playSound, SOUNDS } from './audio.js'
 
 export function getCellIndex(state, x, y) {
   return y * state.cols + x
 }
 
-export function updateSnakeOccupancy(state) {
-  const occupancy = state.occupancy
-  const snake = state.snake
-  const cols = state.cols
-  occupancy.fill(0)
-  for (let i = 0; i < snake.length; i++) {
-    const seg = snake[i]
-    occupancy[seg.y * cols + seg.x] = 1
-  }
+function wrapCoord(value, size) {
+  return ((value % size) + size) % size
 }
 
-export function checkSelfCollision(state, head) {
-  return state.occupancy[head.y * state.cols + head.x] === 1
+function getTailStep(curr, prev, size) {
+  const diff = curr - prev
+  if (diff > 1) return -1
+  if (diff < -1) return 1
+  return diff
 }
 
 export function moveSnake(state) {
@@ -35,13 +32,8 @@ export function moveSnake(state) {
   const dir = state.direction
   const head = snake[0]
 
-  let nx = head.x + dir.x
-  let ny = head.y + dir.y
-
-  if (nx < 0) nx = cols - 1
-  else if (nx >= cols) nx = 0
-  if (ny < 0) ny = rows - 1
-  else if (ny >= rows) ny = 0
+  const nx = wrapCoord(head.x + dir.x, cols)
+  const ny = wrapCoord(head.y + dir.y, rows)
 
   const last = snake.length - 1
   const tail = snake[last]
@@ -67,10 +59,12 @@ export function addNewSnakePart(state) {
   const last = snake.length - 1
   const tail = snake[last]
   const beforeTail = snake[last - 1]
+  const dx = getTailStep(tail.x, beforeTail.x, state.cols)
+  const dy = getTailStep(tail.y, beforeTail.y, state.rows)
   const newTail = {
-    x: tail.x + (tail.x - beforeTail.x),
-    y: tail.y + (tail.y - beforeTail.y),
+    x: wrapCoord(tail.x + dx, state.cols),
+    y: wrapCoord(tail.y + dy, state.rows),
   }
   snake.push(newTail)
-  state.occupancy[newTail.y * state.cols + newTail.x] = 1
+  state.occupancy[getCellIndex(state, newTail.x, newTail.y)] = 1
 }

@@ -1,3 +1,4 @@
+// game.js
 import { CONFIG } from './config.js'
 import { moveSnake, addNewSnakePart, getCellIndex } from './snake.js'
 import {
@@ -36,7 +37,7 @@ export function gameLoop(_, state, dom) {
   if (a !== null && b !== null && !state.resultFruit) {
     const rf = createResultFruit(state, a, b)
     state.resultFruit = rf
-    state.fruit = createFruit(state, rf.value)
+    state.fruit = rf ? createFruit(state, rf.value) : null
   }
 
   updateExtraFruits(state)

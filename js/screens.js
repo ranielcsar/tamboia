@@ -1,20 +1,7 @@
+// screens.js
+import { hasSeenTutorial } from './config.js'
+
 const SCREENS = ['menu', 'settings', 'about', 'game']
-
-const TUTORIAL_SEEN_KEY = 'tamboia:tutorialSeen'
-
-function hasSeenTutorial() {
-  try {
-    return localStorage.getItem(TUTORIAL_SEEN_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-function markTutorialSeen() {
-  try {
-    localStorage.setItem(TUTORIAL_SEEN_KEY, '1')
-  } catch {}
-}
 
 function updateTutorialButtonVisibility() {
   const btnTutorial = document.getElementById('btn-tutorial')
@@ -44,13 +31,6 @@ export function bindScreens() {
 
   document.getElementById('btn-about')?.addEventListener('click', () => {
     showScreen('about')
-  })
-
-  document.getElementById('btn-tutorial')?.addEventListener('click', () => {
-    showScreen('game')
-    window.dispatchEvent(
-      new CustomEvent('game:tutorial', { detail: { fromMenu: true } })
-    )
   })
 
   document.querySelectorAll('[data-back]').forEach((btn) => {
